@@ -751,8 +751,42 @@ const SEG3 = [
   [37, 41, SC.collage, speed(37, 2), null],
   [41, 53, SC.space, speed(41, 1), null],
 ];
+/* ---- versión de 16 s sincronizada con el audio (?v=16) ---- */
+const V16 = new URLSearchParams(location.search).get('v') === '16' || window.VERSION === 16;
+// palabras con el segundo exacto en que se cantan (transcripción del audio)
+const K = (...ws) => ws.map(([w, t]) => ({ w, t }));
+const HEART16 = curve([[5.58, 0], [8.38, 1.4], [9.34, 2.4], [9.8, 2.75], [11.6, 4.0], [12.96, 5.6], [13.3, 7.4], [16, 11.0]]);
+const SEG16 = [
+  [0, 5.58, SC.mirror, speed(0, 0.875), [K(['Ojalá', 0], ['tu', 1.7], ['carita', 2.24]), K(['es', 2.88], ['un', 3.22], ['espejo', 3.42], ['de', 3.98], ['cristal', 4.2])]],
+  [5.58, 8.38, SC.hearts, HEART16, [K(['Así', 5.58], ['me', 6.06], ['amo', 6.4], ['un', 6.76], ['poco', 6.94])]],
+  [8.38, 9.34, SC.hearts, HEART16, [K(['Ojalá', 8.38])]],
+  [9.34, 12.96, SC.hearts, HEART16, [K(['Si', 9.34], ['tu', 10.04], ['corazón', 10.28]), K(['se', 10.8], ['encuentra', 11.16], ['en', 11.7], ['soledad', 11.92])]],
+  [12.96, 16.02, SC.hearts, HEART16, [K(['Me', 12.96], ['mires', 13.56], ['a', 14.12], ['los', 14.4], ['ojos', 14.64], ['y…', 15.12])]],
+];
+function karaoke(lines, t, segT, d) {
+  const n = lines.length, fs = 50, lh = fs * 1.3, y0 = 1140 - (n - 1) * lh / 2;
+  const fadeOut = clamp((d - segT) / 0.25, 0, 1);
+  const g = ctx.createLinearGradient(0, 980, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.globalAlpha = fadeOut; ctx.fillStyle = g; ctx.fillRect(0, 980, W, H - 980);
+  ctx.font = `800 ${fs}px ${FONT}`; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+  lines.forEach((ws, i) => {
+    const sp = ctx.measureText(' ').width * 1.5, widths = ws.map(o => ctx.measureText(o.w).width), tot = widths.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+    let x = W / 2 - tot / 2; const y = y0 + i * lh;
+    ws.forEach((o, j) => {
+      const k = clamp((t - o.t) / 0.18, 0, 1), sung = t >= o.t, pop = sung ? 1 + 0.07 * Math.sin(Math.min(1, (t - o.t) / 0.25) * Math.PI) : 1;
+      ctx.save(); ctx.translate(x + widths[j] / 2, y); ctx.scale(pop, pop); ctx.textAlign = 'center';
+      ctx.globalAlpha = fadeOut * (0.35 + 0.65 * k);
+      ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(40,0,30,0.8)'; ctx.strokeText(o.w, 0, 0);
+      ctx.fillStyle = sung ? '#ffffff' : '#e8d0dc'; if (sung) { ctx.shadowColor = '#ff4fa8'; ctx.shadowBlur = 22 * k; }
+      ctx.fillText(o.w, 0, 0); ctx.restore();
+      x += widths[j] + sp;
+    });
+  });
+  ctx.globalAlpha = 1;
+}
+const TL = V16 ? SEG16 : SEG3, DURX = V16 ? 16.02 : DUR3;
 function render3(t) {
-  const sg = SEG3.find(s => t >= s[0] && t < s[1]) || SEG3[SEG3.length - 1];
+  const sg = TL.find(s => t >= s[0] && t < s[1]) || TL[TL.length - 1];
   const sc = sg[2], lt = sg[3](t), segT = t - sg[0], d = sg[1] - sg[0];
   if (!sc.s) sc.build();
   ctx.save(); ctx.globalAlpha = 1; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.shadowBlur = 0; sc.bg && sc.bg(lt); ctx.restore();
@@ -761,18 +795,18 @@ function render3(t) {
   bloom.threshold = sc.thr || 0.85; rpass.scene = sc.s; rpass.camera = camera; composer.render();
   ctx.drawImage(renderer.domElement, 0, 0, W, H);
   ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; sc.fg && sc.fg(lt); ctx.restore();
-  ctx.save(); lyric(sg[4], segT, d); ctx.restore();
+  ctx.save(); if (V16) karaoke(sg[4], t, segT, d); else lyric(sg[4], segT, d); ctx.restore();
   ctx.save();
   const cont = (a, b) => a && b && a[2] === b[2];
-  const i = SEG3.indexOf(sg), prev = SEG3[i - 1], next = SEG3[i + 1];
-  let f = 0; if (segT < 0.25 && sg[0] > 0 && !cont(prev, sg)) f = 1 - segT / 0.25; if (d - segT < 0.25 && sg[1] < DUR3 && !cont(sg, next)) f = Math.max(f, 1 - (d - segT) / 0.25);
-  const dark = sc === SC.hearts && sg[0] === 4;
+  const i = TL.indexOf(sg), prev = TL[i - 1], next = TL[i + 1];
+  let f = 0; if (segT < 0.25 && sg[0] > 0 && !cont(prev, sg)) f = 1 - segT / 0.25; if (d - segT < 0.25 && sg[1] < DURX && !cont(sg, next)) f = Math.max(f, 1 - (d - segT) / 0.25);
+  const dark = sc === SC.hearts && (sg[0] === 4 || sg[0] === 5.58);
   if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = dark ? '#000' : '#fff'; ctx.fillRect(0, 0, W, H); }
   if (t < 0.5) { ctx.globalAlpha = 1 - t / 0.5; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
-  if (t > DUR3 - 1.5) { ctx.globalAlpha = (t - (DUR3 - 1.5)) / 1.5; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
+  if (t > DURX - (V16 ? 0.6 : 1.5)) { ctx.globalAlpha = (t - (DURX - (V16 ? 0.6 : 1.5))) / (V16 ? 0.6 : 1.5); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
   ctx.restore();
 }
-window.render = render3; window.DUR = DUR3;
+window.render = render3; window.DUR = DURX;
 window.READY = window.READY.then(() => { /* fotos listas */ });
 window.PAGE_OK = true;
-if (!location.search.includes('capture')) window.READY.then(() => { const t0 = performance.now(); (function loop() { render3(((performance.now() - t0) / 1000) % DUR3); requestAnimationFrame(loop); })(); });
+if (!location.search.includes('capture')) window.READY.then(() => { const t0 = performance.now(); (function loop() { render3(((performance.now() - t0) / 1000) % DURX); requestAnimationFrame(loop); })(); });
