@@ -784,7 +784,13 @@ function karaoke(lines, t, segT, d) {
   });
   ctx.globalAlpha = 1;
 }
-const TL = V16 ? SEG16 : SEG3, DURX = V16 ? 16.02 : DUR3;
+// versión completa (?v=full): los 16 s sincronizados con el audio + el resto de escenas a continuación
+const VFULL = new URLSearchParams(location.search).get('v') === 'full';
+const SHIFT = 16.02 - 13;
+const SEGFULL = [...SEG16, ...SEG3.filter(sg => sg[0] >= 13).map(([a0, a1, sc, f, ly]) => [a0 + SHIFT, a1 + SHIFT, sc, t => f(t - SHIFT), ly])];
+const TL = VFULL ? SEGFULL : V16 ? SEG16 : SEG3, DURX = VFULL ? DUR3 + SHIFT : V16 ? 16.02 : DUR3;
+const KARAOKE = VFULL || V16;
+
 function render3(t) {
   const sg = TL.find(s => t >= s[0] && t < s[1]) || TL[TL.length - 1];
   const sc = sg[2], lt = sg[3](t), segT = t - sg[0], d = sg[1] - sg[0];
@@ -795,7 +801,7 @@ function render3(t) {
   bloom.threshold = sc.thr || 0.85; rpass.scene = sc.s; rpass.camera = camera; composer.render();
   ctx.drawImage(renderer.domElement, 0, 0, W, H);
   ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; sc.fg && sc.fg(lt); ctx.restore();
-  ctx.save(); if (V16) karaoke(sg[4], t, segT, d); else lyric(sg[4], segT, d); ctx.restore();
+  ctx.save(); if (KARAOKE && sg[4] && typeof sg[4][0][0] === 'object') karaoke(sg[4], t, segT, d); else lyric(sg[4], segT, d); ctx.restore();
   ctx.save();
   const cont = (a, b) => a && b && a[2] === b[2];
   const i = TL.indexOf(sg), prev = TL[i - 1], next = TL[i + 1];
@@ -803,7 +809,7 @@ function render3(t) {
   const dark = sc === SC.hearts && (sg[0] === 4 || sg[0] === 5.58);
   if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = dark ? '#000' : '#fff'; ctx.fillRect(0, 0, W, H); }
   if (t < 0.5) { ctx.globalAlpha = 1 - t / 0.5; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
-  if (t > DURX - (V16 ? 0.6 : 1.5)) { ctx.globalAlpha = (t - (DURX - (V16 ? 0.6 : 1.5))) / (V16 ? 0.6 : 1.5); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
+  if (t > DURX - (V16 && !VFULL ? 0.6 : 1.5)) { ctx.globalAlpha = (t - (DURX - (V16 && !VFULL ? 0.6 : 1.5))) / (V16 && !VFULL ? 0.6 : 1.5); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
   ctx.restore();
 }
 window.render = render3; window.DUR = DURX;
