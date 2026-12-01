@@ -8,7 +8,6 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const DUR3 = 70;
 /* ---------------- motor ---------------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
@@ -730,23 +729,31 @@ SC.space = {
   },
 };
 
-/* ---------------- línea de tiempo ---------------- */
+/* ---------------- línea de tiempo (sincronizada con la canción desde 0:24) ---------------- */
+const DUR3 = 53;
+// tiempo de escena: velocidad constante, o curva por puntos [tiempo de video, tiempo de escena]
+const speed = (t0, k) => t => (t - t0) * k;
+const curve = pts => t => { for (let i = 0; i < pts.length - 1; i++) { const [a0, b0] = pts[i], [a1, b1] = pts[i + 1]; if (t <= a1) return lerp(b0, b1, clamp((t - a0) / (a1 - a0), 0, 1)); } return pts[pts.length - 1][1]; };
+// corazones: aparece (4-6), se agrieta (6-8), se rompe y queda solo (8-~10), llega el otro y se unen (~11), brillan y suben (11-13)
+const HEART_T = curve([[4, 0], [6, 1.4], [8, 2.7], [9.8, 4.0], [11, 5.6], [11.3, 7.4], [13, 11.7]]);
 const SEG3 = [
-  [0, 6, SC.mirror, 0, ['Ojalá tu carita', 'sea un espejo de cristal']],
-  [6, 13, SC.hearts, 6, ['Así me amo un poco,', 'Ojalá si tu corazón', 'se encuentra en soledad']],
-  [13, 18, SC.hearts, 6, ['Me mires a los ojos, eh']],
-  [18, 24, SC.plane, 18, ['Me gustan los aviones,', 'me gustas tú']],
-  [24, 29, SC.beach, 24, ['Me gusta viajar,', 'me gustas tú']],
-  [29, 34, SC.sun, 29, ['Me gusta la mañana,', 'me gustas tú']],
-  [34, 39, SC.wind, 34, null],
-  [39, 45, SC.dream, 39, ['Me gusta soñar,', 'me gustas tú']],
-  [45, 50, SC.sea, 45, null],
-  [50, 58, SC.collage, 50, null],
-  [58, 70, SC.space, 58, null],
+  [0, 4, SC.mirror, speed(0, 1.5), ['Ojalá tu carita', 'es un espejo de cristal']],
+  [4, 6, SC.hearts, HEART_T, ['Así me amo un poco']],
+  [6, 8, SC.hearts, HEART_T, ['Ojalá']],
+  [8, 11, SC.hearts, HEART_T, ['Si tu corazón', 'se encuentra en soledad']],
+  [11, 13, SC.hearts, HEART_T, ['Me mires a los ojos y']],
+  [13, 17, SC.plane, speed(13, 1.5), ['Me gustan los aviones,', 'me gustas tú']],
+  [17, 21, SC.beach, speed(17, 1.25), ['Me gusta viajar,', 'me gustas tú']],
+  [21, 25, SC.sun, speed(21, 1.25), ['Me gusta la mañana,', 'me gustas tú']],
+  [25, 29, SC.wind, speed(25, 1.25), null],
+  [29, 33, SC.dream, speed(29, 1.5), ['Me gusta soñar,', 'me gustas tú']],
+  [33, 37, SC.sea, speed(33, 1.25), null],
+  [37, 41, SC.collage, speed(37, 2), null],
+  [41, 53, SC.space, speed(41, 1), null],
 ];
 function render3(t) {
   const sg = SEG3.find(s => t >= s[0] && t < s[1]) || SEG3[SEG3.length - 1];
-  const sc = sg[2], lt = t - sg[3], segT = t - sg[0], d = sg[1] - sg[0];
+  const sc = sg[2], lt = sg[3](t), segT = t - sg[0], d = sg[1] - sg[0];
   if (!sc.s) sc.build();
   ctx.save(); ctx.globalAlpha = 1; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.shadowBlur = 0; sc.bg && sc.bg(lt); ctx.restore();
   bctx.drawImage(cv, 0, 0); bgTex.needsUpdate = true;
@@ -759,7 +766,7 @@ function render3(t) {
   const cont = (a, b) => a && b && a[2] === b[2];
   const i = SEG3.indexOf(sg), prev = SEG3[i - 1], next = SEG3[i + 1];
   let f = 0; if (segT < 0.25 && sg[0] > 0 && !cont(prev, sg)) f = 1 - segT / 0.25; if (d - segT < 0.25 && sg[1] < DUR3 && !cont(sg, next)) f = Math.max(f, 1 - (d - segT) / 0.25);
-  const dark = sc === SC.hearts && sg[0] === 6;
+  const dark = sc === SC.hearts && sg[0] === 4;
   if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = dark ? '#000' : '#fff'; ctx.fillRect(0, 0, W, H); }
   if (t < 0.5) { ctx.globalAlpha = 1 - t / 0.5; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
   if (t > DUR3 - 1.5) { ctx.globalAlpha = (t - (DUR3 - 1.5)) / 1.5; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
