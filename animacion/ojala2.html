@@ -172,53 +172,40 @@ function sHearts(t, d) {
   if (t > 5.4) { const r = rng(12); for (let i = 0; i < 14; i++) { const lt = t - 5.4 - r() * 1; if (lt < 0) continue; ctx.globalAlpha = Math.max(0, 1 - lt / 1.2); pixHeart(ctx, W / 2 + (r() - 0.5) * 420, 520 - lt * 140 + (r() - 0.5) * 100, 4 + Math.floor(r() * 3), r() < .5 ? '#ff3b6b' : '#ff8fbf'); } ctx.globalAlpha = 1; }
 }
 
-/* ===== 3. Cuarto que se ilumina de rosa y vuelan ===== */
+/* ===== 3. Los corazones abrazados se iluminan y suben al cielo ===== */
+function hugHearts(c, beat) {
+  c.save(); c.scale(beat, beat); c.imageSmoothingEnabled = false;
+  c.drawImage(T_H2, 95 - 67.5, 10 - 60, 135, 120);
+  c.drawImage(T_H1, -70 - 99, -88, 198, 176);
+  [-40, 20].forEach(y => pix(c, -95, y, 5, ['s'.repeat(30), 'S'.repeat(30), 'S'.repeat(30)], { S: '#ff8fbf', s: '#d6488a' }));
+  c.restore();
+}
 function sRoom(t, d) {
-  const up = ease((t - 2.2) / 2.6);
-  // cielo rosa
-  let g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ff9ccf'); g.addColorStop(1, '#ffd9ec'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  const r = rng(14); for (let i = 0; i < 10; i++) { const x = r() * W, y = ((r() * H + up * 1400 + t * 120 * up) % (H + 200)) - 100, w = 3 + Math.floor(r() * 4);
+  const lit = ease((t - 0.4) / 1.2), up = ease((t - 1.7) / 3);
+  // negro -> cielo rosa
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = lit; const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ff9ccf'); g.addColorStop(1, '#ffd9ec'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+  // foco (se desvanece con la luz rosa)
+  ctx.save(); ctx.globalAlpha = 1 - lit; const lg = ctx.createLinearGradient(0, 0, 0, 900); lg.addColorStop(0, 'rgba(255,194,220,0.55)'); lg.addColorStop(1, 'rgba(255,255,255,0.03)');
+  ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(W / 2 - 40, 0); ctx.lineTo(W / 2 + 40, 0); ctx.lineTo(W / 2 + 330, 900); ctx.lineTo(W / 2 - 330, 900); ctx.fill(); ctx.restore();
+  // nubes que pasan hacia abajo mientras suben
+  const r = rng(14); ctx.globalAlpha = lit;
+  for (let i = 0; i < 10; i++) { const x = r() * W, y = ((r() * H + up * 1600 + t * 160 * up) % (H + 200)) - 100, w = 3 + Math.floor(r() * 4);
     ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(Math.round(x), Math.round(y), w * 30, 30); ctx.fillRect(Math.round(x + 30), Math.round(y - 22), (w - 2) * 30, 22); }
-  // cuarto (se queda abajo)
-  ctx.save(); ctx.translate(0, up * H * 1.1);
-  for (let y = 0; y < 1008; y += BS) for (let x = 0; x < W; x += BS) block(ctx, T_PLANK, x, y, BS);
-  for (let y = 1008; y < H; y += BS) for (let x = 0; x < W; x += BS) block(ctx, T_PLANK_D, x, y, BS);
-  // ventana
-  ctx.fillStyle = '#16204a'; ctx.fillRect(432, 192, 192, 192); for (let i = 0; i < 4; i++) block(ctx, T_GLASS, 432 + (i % 2) * 96, 192 + Math.floor(i / 2) * 96, 96);
-  ctx.fillStyle = '#fff6c8'; ctx.fillRect(560, 216, 36, 36);
-  // cama rosa y lámpara
-  for (let i = 0; i < 3; i++) block(ctx, T_PINK, 48 + i * BS, 960, BS); block(ctx, noiseTex(31, ['#fff', '#f2f2f2'], null), 48, 912, BS);
-  ctx.fillStyle = '#6b4a2c'; ctx.fillRect(620, 880, 16, 128); ctx.fillStyle = '#ffe08a'; ctx.fillRect(596, 840, 64, 48);
-  ctx.restore();
-  // personajes: se quedan en el cuarto
-  const raise = ease((t - 0.5) / 0.5);
-  ctx.save(); ctx.translate(0, up * H * 1.1);
-  blockChar(ctx, BOY, W / 2 - 75, 1008, 11, { armR: -2.9 * raise, smile: t > 1.2 });
-  blockChar(ctx, GIRL, W / 2 + 75, 1008, 11, { armL: 0.4 * raise, smile: t > 1.4 });
-  ctx.restore();
-  // brillo rosa desde la mano
-  const hx = W / 2 - 5, hy = 470 + up * H * 1.1;
-  const glow = ease((t - 0.9) / 0.9) * (1 - up * 0.6);
-  if (glow > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const rg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 900 * glow); rg.addColorStop(0, 'rgba(255,120,200,0.7)'); rg.addColorStop(1, 'rgba(255,80,160,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-    ctx.restore(); ctx.fillStyle = `rgba(255,110,180,${0.25 * glow})`; ctx.fillRect(0, 0, W, H); }
-  // los corazones abrazados salen de la mano y vuelan al cielo
-  const hk = easeOutBack((t - 1.1) / 0.5);
-  if (hk > 0) {
-    const cx = W / 2 + Math.sin(t * 2.2) * 30 * up, cy = lerp(430, 380, ease((t - 1.1) / 0.9)) - up * 80 + Math.sin(t * 3) * 6;
-    const bt = 1 + Math.max(0, Math.sin(t * Math.PI / BEAT * 2)) * 0.06;
-    ctx.save(); ctx.translate(cx, cy); ctx.scale(hk * bt, hk * bt); ctx.rotate(Math.sin(t * 2.2) * 0.08 * up); ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(T_H2, 10, -50, 11 * 9, 11 * 8);
-    ctx.drawImage(T_H1, -105, -62, 14 * 9, 14 * 8);
-    [-30, 10].forEach(y => pix(ctx, -40, y, 4, ['ssssssssssssss', 'SSSSSSSSSSSSSS', 'SSSSSSSSSSSSSS'], { S: '#ff8fbf', s: '#d6488a' }));
-    ctx.restore();
-    // estela de corazoncitos
-    const r2 = rng(13); for (let i = 0; i < 10; i++) { const lt = (t - 1.3 - r2() * 3); if (lt < 0 || lt > 1.4) continue; ctx.globalAlpha = 1 - lt / 1.4;
-      pixHeart(ctx, cx + (r2() - 0.5) * 160, cy + 90 + lt * 220, 4, r2() < .5 ? '#ff3b6b' : '#ffffff'); } ctx.globalAlpha = 1;
-    for (let i = 0; i < 8; i++) { const a = t * 2 + i * 0.78; ctx.globalAlpha = glow * hk; sparkle(ctx, cx + Math.cos(a) * 140, cy + Math.sin(a) * 110, 8); } ctx.globalAlpha = 1;
-  }
+  ctx.globalAlpha = 1;
   // líneas de velocidad
-  if (up > 0.1) { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 4; const rr2 = rng(15); for (let i = 0; i < 14; i++) { const x = rr2() * W, y = (rr2() * H + t * 900) % H; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 80); ctx.stroke(); } }
+  if (up > 0.05) { ctx.strokeStyle = `rgba(255,255,255,${0.7 * up})`; ctx.lineWidth = 4; const rr2 = rng(15); for (let i = 0; i < 14; i++) { const x = rr2() * W, y = (rr2() * H + t * 900) % H; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 80); ctx.stroke(); } }
+  const cx = W / 2 + Math.sin(t * 2.2) * 25 * up, cy = 600 - up * 230 + Math.sin(t * 3) * 6 * up;
+  // resplandor rosa desde los corazones
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const pulse = 1 + Math.sin(t * 5) * 0.05;
+  const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 700 * lit * pulse + 1); rg.addColorStop(0, 'rgba(255,120,200,0.75)'); rg.addColorStop(1, 'rgba(255,80,160,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); ctx.restore();
+  // estela de corazoncitos
+  if (up > 0) { const r2 = rng(13); for (let i = 0; i < 16; i++) { const lt = t - 1.7 - r2() * 3.2; if (lt < 0 || lt > 1.4) continue; ctx.globalAlpha = 1 - lt / 1.4;
+    pixHeart(ctx, cx + (r2() - 0.5) * 220, cy + 110 + lt * 260, 4 + Math.floor(r2() * 2), r2() < .5 ? '#ff3b6b' : '#ffffff'); } ctx.globalAlpha = 1; }
+  // los corazones abrazados
+  const beat = 1 + Math.max(0, Math.sin(t * Math.PI / BEAT * 2)) * 0.05;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(t * 2.2) * 0.07 * up); ctx.scale(1 - 0.25 * up, 1 - 0.25 * up); hugHearts(ctx, beat); ctx.restore();
+  for (let i = 0; i < 10; i++) { const a = t * 2 + i * 0.63; ctx.globalAlpha = lit; sparkle(ctx, cx + Math.cos(a) * 190, cy + Math.sin(a) * 140, 9); } ctx.globalAlpha = 1;
 }
 
 /* ===== 4. Avión de bloques con zoom a la cabina ===== */
@@ -529,7 +516,7 @@ function render2(t) {
   sg[2](lt, d); ctx.restore();
   ctx.save(); lyric(sg[3], lt, d); ctx.restore();
   ctx.save();
-  let f = 0; if (lt < 0.25 && sg[0] > 0) f = 1 - lt / 0.25; if (d - lt < 0.25 && sg[1] < DUR2) f = Math.max(f, 1 - (d - lt) / 0.25);
+  let f = 0; if (lt < 0.25 && sg[0] > 0 && sg[2] !== sRoom) f = 1 - lt / 0.25; if (d - lt < 0.25 && sg[1] < DUR2 && sg[2] !== sHearts) f = Math.max(f, 1 - (d - lt) / 0.25);
   const dark = sg[2] === sHearts || SEG[SEG.indexOf(sg) + 1]?.[2] === sHearts && d - lt < 0.25;
   if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = dark ? '#000' : '#fff'; ctx.fillRect(0, 0, W, H); }
   if (t < 0.5) { ctx.globalAlpha = 1 - t / 0.5; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
