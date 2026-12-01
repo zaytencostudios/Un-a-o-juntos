@@ -4,7 +4,10 @@ import sys, wave
 import numpy as np
 
 SR = 44100
-DUR = 44.0
+DUR = float(sys.argv[2]) if len(sys.argv) > 2 else 44.0
+END = DUR - 4
+CLAP = DUR * 0.36
+MEL = DUR * 0.6
 BPM = 84
 BEAT = 60 / BPM
 N = int(SR * DUR)
@@ -93,25 +96,25 @@ for b in range(nbars):
     ch = CHORDS[b % 4]
     if t0 > DUR - 0.5:
         break
-    last = t0 >= 40
+    last = t0 >= END
     add(pad([hz(m) for m in ch[1:]], bar + 0.6 if not last else DUR - t0), t0, 0.22)
-    if 3.4 <= t0 < 40:
+    if 3.4 <= t0 < END:
         for i, idx in enumerate(ARP):
             add(pluck(hz(ch[idx])), t0 + i * BEAT / 2, 0.20, pan=-0.3 + 0.2 * (i % 2))
     elif t0 < 3.4:
         add(pluck(hz(ch[0])), t0, 0.22)
         add(pluck(hz(ch[3])), t0 + BEAT * 2, 0.18)
-    if 4 <= t0 < 40:
+    if 4 <= t0 < END:
         add(pluck(hz(ch[0] - 12), 2.5), t0, 0.35)
         add(kick(), t0, 0.55)
         add(kick(), t0 + 2.5 * BEAT, 0.35)
-    if 16 <= t0 < 40:
+    if CLAP <= t0 < END:
         for k in (1, 3):
             add(clap(), t0 + k * BEAT, 0.45, pan=0.1)
         for k in range(8):
             add(hat(), t0 + k * BEAT / 2, 1.0 if k % 2 else 0.6, pan=0.35)
         add(kick(), t0 + 2 * BEAT, 0.4)
-    if 26.5 <= t0 < 40:
+    if MEL <= t0 < END:
         # melodía original sobre la pentatónica
         r = np.random.default_rng(b * 13 + 1)
         notes = [ch[3] + 12 if ch[3] + 12 in PENTA else r.choice(PENTA)]
@@ -124,10 +127,10 @@ for b in range(nbars):
             tt += d * BEAT
 
 # acorde final
-add(pluck(hz(57), 4), 40.0, 0.3)
-add(pluck(hz(64), 4), 40.08, 0.25)
-add(pluck(hz(69), 4), 40.16, 0.25)
-add(pluck(hz(72), 4), 40.24, 0.25)
+add(pluck(hz(57), 4), END, 0.3)
+add(pluck(hz(64), 4), END + 0.08, 0.25)
+add(pluck(hz(69), 4), END + 0.16, 0.25)
+add(pluck(hz(72), 4), END + 0.24, 0.25)
 
 # reverb sencilla por convolución FFT
 ir_len = int(1.4 * SR)
