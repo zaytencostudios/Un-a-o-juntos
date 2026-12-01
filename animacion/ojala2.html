@@ -8,7 +8,8 @@
 /* ===== Video 2: frases por escena ===== */
 const DUR2 = 70;
 const CARA = new Image();
-window.READY = new Promise(r => { CARA.onload = r; CARA.src = CARA_SRC; });
+const CARA2 = new Image();
+window.READY = Promise.all([new Promise(r => { CARA.onload = r; CARA.src = CARA_SRC; }), new Promise(r => { CARA2.onload = r; CARA2.src = CARA2_SRC; })]);
 // centro de la cara dentro de la foto recortada (512x512)
 const FACE_C = [285, 265];
 
@@ -105,7 +106,7 @@ function sMirror(t, d) {
     for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(Math.cos(a) * 232, Math.sin(a) * 300, 6, 0, 7); ctx.fill(); }
     ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 212, 280, 0, 0, 7); ctx.clip();
     ctx.fillStyle = '#cfe8f5'; ctx.fillRect(-220, -290, 440, 580);
-    const sc = 560 / 512 * 1.02; ctx.drawImage(CARA, -FACE_C[0] * sc, -FACE_C[1] * sc - 10, 512 * sc, 512 * sc);
+    const sc = 560 / 512 * 1.02; ctx.drawImage(CARA2, -256 * sc, -256 * sc, 512 * sc, 512 * sc);
     // reflejo de cristal
     const sx = lerp(-500, 500, (t % 2.2) / 2.2); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(sx, -300); ctx.lineTo(sx + 70, -300); ctx.lineTo(sx - 130, 300); ctx.lineTo(sx - 200, 300); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(-220, -290, 440, 580);
