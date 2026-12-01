@@ -4,12 +4,13 @@
 </head><body><canvas id="c"></canvas>
 <script src="lib.js"></script>
 <script src="cara.js"></script>
+<script src="cara_sol.js"></script>
 <script>
 /* ===== Video 2: frases por escena ===== */
 const DUR2 = 70;
 const CARA = new Image();
-const CARA2 = new Image();
-window.READY = Promise.all([new Promise(r => { CARA.onload = r; CARA.src = CARA_SRC; }), new Promise(r => { CARA2.onload = r; CARA2.src = CARA2_SRC; })]);
+const CARA2 = new Image(), CARA_SOL = new Image();
+window.READY = Promise.all([new Promise(r => { CARA.onload = r; CARA.src = CARA_SRC; }), new Promise(r => { CARA2.onload = r; CARA2.src = CARA2_SRC; }), new Promise(r => { CARA_SOL.onload = r; CARA_SOL.src = CARA_SOL_SRC; })]);
 // centro de la cara dentro de la foto recortada (512x512)
 const FACE_C = [285, 265];
 
@@ -30,7 +31,7 @@ const T_GLASS = (() => { const o = document.createElement('canvas'); o.width = 1
 
 function drawFace(c, x, y, rad, extra) {
   c.save(); c.beginPath(); c.arc(x, y, rad, 0, 7); c.clip();
-  const sc = rad * 2.05 / 512; c.drawImage(CARA, x - FACE_C[0] * sc, y - FACE_C[1] * sc, 512 * sc, 512 * sc);
+  const sc = rad * 2 / 512; c.drawImage(CARA_SOL, x - 256 * sc, y - 256 * sc, 512 * sc, 512 * sc);
   if (extra) extra(); c.restore();
 }
 
