@@ -835,8 +835,28 @@ const SEGFULL2 = [
   [0, OFF, SC.intro, speed(0, 1), [K(['Si', 0], ['te', 0.5], ['cuesta', 0.64], ['ser', 1.0], ['feliz,', 1.34]), K(['solamente', 2.22], ['ven', 2.72], ['a', 3.24], ['mí', 3.5])]],
   ...SEGFULL.map(([a0, a1, sc, f, ly, ks]) => [a0 + OFF, a1 + OFF, sc, t => f(t - OFF), ly, (ks || 0) + OFF]),
 ];
-const TL = VFULL2 ? SEGFULL2 : VFULL ? SEGFULL : V16 ? SEG16 : SEG3, DURX = VFULL2 ? DUR3 + SHIFT + OFF : VFULL ? DUR3 + SHIFT : V16 ? 16.02 : DUR3;
-const KARAOKE = VFULL2 || VFULL || V16;
+// versión con la canción completa (?v=song): cada escena con el segundo exacto de la letra
+const VSONG = new URLSearchParams(location.search).get('v') === 'song';
+const SEND = 34.4, DSONG = SEND + 10.6;
+const SEGSONG = [
+  [0, 3.86, SC.intro, curve([[0, 0.6], [3.86, 4.9]]), [K(['Solo', 0.05], ['ven', 0.34], ['a', 1.04], ['mí', 1.32])]],
+  [3.86, 8.14, SC.mirror, curve([[3.86, 0], [8.14, 4.9]]), [K(['Ojalá', 3.86], ['tu', 4.42], ['carita', 4.98]), K(['es', 5.58], ['un', 5.96], ['espejo', 6.18], ['de', 6.66], ['cristal', 6.92])]],
+  ...(() => { const H = curve([[8.14, 0], [11.68, 1.4], [12.24, 2.4], [12.8, 2.75], [14.64, 4.0], [15.68, 5.6], [16.1, 7.4], [18.78, 11.0]]); return [
+    [8.14, 11.68, SC.hearts, H, [K(['Así', 8.14], ['me', 8.82], ['amo', 9.1], ['un', 9.48], ['poco', 9.64])]],
+    [11.68, 15.68, SC.hearts, H, [K(['Ojalá', 11.68], ['si', 12.24], ['tu', 12.8], ['corazón', 13.02]), K(['se', 13.56], ['encuentra', 13.9], ['en', 14.4], ['soledad', 14.64])]],
+    [15.68, 18.78, SC.hearts, H, [K(['Me', 15.68], ['mires', 16.3], ['a', 16.84], ['los', 17.12], ['ojos', 17.3], ['y…', 18.0])]],
+  ]; })(),
+  [18.78, 20.44, SC.plane, curve([[18.78, 0.9], [20.44, 5.0]]), [K(['Me', 18.78], ['gustan', 18.84], ['los', 19.08], ['aviones,', 19.22]), K(['me', 19.54], ['gustas', 19.8], ['tú', 20.22])]],
+  [20.44, 22.38, SC.beach, curve([[20.44, 0.4], [22.38, 4.6]]), [K(['Me', 20.44], ['gusta', 20.76], ['viajar,', 21.0]), K(['me', 21.66], ['gustas', 21.72], ['tú', 22.14])]],
+  [22.38, 24.34, SC.sun, curve([[22.38, 0.4], [24.34, 4.6]]), [K(['Me', 22.38], ['gusta', 22.68], ['la', 22.86], ['mañana,', 23.04]), K(['me', 23.56], ['gustas', 23.64], ['tú', 24.06])]],
+  [24.34, 26.32, SC.wind, curve([[24.34, 0.2], [24.88, 0.8], [25.46, 2.0], [26.32, 3.6]]), null],
+  [26.32, 28.22, SC.dream, curve([[26.32, 0.4], [28.22, 4.6]]), [K(['Me', 26.32], ['gusta', 26.54], ['soñar,', 26.82]), K(['me', 27.44], ['gustas', 27.54], ['tú', 27.94])]],
+  [28.22, 30.14, SC.sea, curve([[28.22, 0.35], [29.4, 1.4], [30.14, 2.6]]), null],
+  [30.14, SEND, SC.collage, curve([[30.14, 0.3], [31.44, 2.25], [32.38, 4.3], [33.34, 6.2], [SEND, 7.9]]), null],
+  [SEND, DSONG, SC.space, speed(SEND, 1), null],
+];
+const TL = VSONG ? SEGSONG : VFULL2 ? SEGFULL2 : VFULL ? SEGFULL : V16 ? SEG16 : SEG3, DURX = VSONG ? DSONG : VFULL2 ? DUR3 + SHIFT + OFF : VFULL ? DUR3 + SHIFT : V16 ? 16.02 : DUR3;
+const KARAOKE = VSONG || VFULL2 || VFULL || V16;
 
 function render3(t) {
   const sg = TL.find(s => t >= s[0] && t < s[1]) || TL[TL.length - 1];
