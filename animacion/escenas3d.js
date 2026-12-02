@@ -729,6 +729,46 @@ SC.space = {
   },
 };
 
+
+/* ---- 0. "Si te cuesta ser feliz, solamente ven a mí" ---- */
+SC.intro = {
+  build() {
+    const s = newScene(0.5), c = cam(38);
+    this.hemi = new THREE.HemisphereLight('#9fb0d0', '#3a4a3a', 0.6); s.add(this.hemi);
+    this.l = sun(s, '#b8c4dc', 1.4, V(-5, 9, 6), 10);
+    const G = [], D = []; for (let x = -12; x <= 12; x++) for (let z = -14; z <= 5; z++) { const h = z < -6 ? Math.max(0, Math.round(1 + Math.sin(x * 0.4) * 1.2 + (z < -10 ? 1 : 0))) : 0; G.push([x, h, z]); for (let y = h - 1; y >= 0; y--) D.push([x, y, z]); }
+    s.add(blocks(G, 'grass')); if (D.length) s.add(blocks(D, 'dirt'));
+    [[-6, -4], [7, -5], [-9, -9]].forEach(([x, z]) => { const tr = [], lv = []; for (let i = 1; i <= 4; i++) tr.push([x, i, z]); for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (let dy = 0; dy <= 1; dy++) lv.push([x + dx, 4 + dy, z + dz]); s.add(blocks(tr, 'wood')); s.add(blocks(lv, 'leaf')); });
+    const fl = []; const r = rng(55); for (let i = 0; i < 26; i++) { const x = -6 + r() * 12, z = -5 + r() * 5; fl.push([x, 0.75, z, '#3a8f2c', 0.12, 0.5, 0.12], [x, 1.08, z, ['#e63946', '#ffd166', '#ff8fbf', '#c77dff'][i % 4], 0.3, 0.25, 0.3]); }
+    s.add(colorBlocks(fl, 1));
+    this.boy = buildChar(BOY); this.girl = buildChar(GIRL); s.add(shadows(this.boy.G), shadows(this.girl.G));
+    Object.assign(this, { s, c });
+  },
+  update(t) {
+    const k = ease((t - 2.3) / 1.6); this.k = k;
+    this.l.color.set(mix('#b8c4dc', '#ffd9a8', k)); this.l.intensity = 1.4 + k * 1.8; this.hemi.color.set(mix('#9fb0d0', '#ffd6ea', k)); this.hemi.intensity = 0.6 + k * 0.5;
+    const wk = ease((t - 1.6) / 1.7), bx = lerp(5.5, 0.85, wk), walking = t > 1.6 && t < 3.3;
+    this.boy.G.position.set(bx, 0, 1.2); this.boy.G.rotation.y = walking ? -0.9 : -0.25;
+    const open = ease((t - 3.2) / 0.5);
+    this.boy.pose({ walk: walking ? t * 9 : 0, armL: open * 1.3, armR: open * 1.3, smile: t > 3.2, baseY: 0.5, bob: walking ? Math.abs(Math.sin(t * 9)) * 0.05 : 0 });
+    const look = ease((t - 2.4) / 0.8), turn = ease((t - 3.5) / 0.6);
+    this.girl.G.position.set(-0.85 + turn * 0.45, 0, 1.2); this.girl.G.rotation.y = lerp(0, 0.5, look);
+    this.girl.pose({ headX: lerp(0.35, 0, look), smile: t > 3.6, armL: turn * 0.3, armR: turn * 1.2, baseY: 0.5 });
+    this.c.position.set(0, 2.6, 11.5); this.c.lookAt(0, 1.3, 0);
+    this.heartScreen = toScreen(V(0, 3.0, 1.2), this.c); bloom.strength = 0.25 + k * 0.2;
+    return this.c;
+  },
+  bg(t) {
+    const k = ease((t - 2.3) / 1.6); const g = ctx.createLinearGradient(0, 0, 0, 900);
+    g.addColorStop(0, mix('#4a5670', '#ff9ccf', k)); g.addColorStop(1, mix('#9aa3b5', '#ffe0c2', k)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  },
+  fg(t) {
+    const k = ease((t - 2.3) / 1.6);
+    if (k < 1) { ctx.strokeStyle = `rgba(210,220,240,${0.45 * (1 - k)})`; ctx.lineWidth = 2; const r = rng(66); for (let i = 0; i < 70; i++) { const x = r() * W, y = (r() * H + t * 1100) % H; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 34); ctx.stroke(); } }
+    if (t > 3.7) { const [hx, hy] = this.heartScreen, r = rng(67); for (let i = 0; i < 10; i++) { const d = t - 3.7 - r() * 0.8; if (d < 0) continue; ctx.globalAlpha = Math.max(0, 1 - d / 1.2); pixHeart(ctx, hx + (r() - 0.5) * 260, hy - d * 160, 4 + Math.floor(r() * 3), r() < .5 ? '#ff3b6b' : '#ff8fbf'); } ctx.globalAlpha = 1; }
+  },
+};
+
 /* ---------------- línea de tiempo (sincronizada con la canción desde 0:24) ---------------- */
 const DUR3 = 53;
 // tiempo de escena: velocidad constante, o curva por puntos [tiempo de video, tiempo de escena]
@@ -788,8 +828,15 @@ function karaoke(lines, t, segT, d) {
 const VFULL = new URLSearchParams(location.search).get('v') === 'full';
 const SHIFT = 16.02 - 13;
 const SEGFULL = [...SEG16, ...SEG3.filter(sg => sg[0] >= 13).map(([a0, a1, sc, f, ly]) => [a0 + SHIFT, a1 + SHIFT, sc, t => f(t - SHIFT), ly])];
-const TL = VFULL ? SEGFULL : V16 ? SEG16 : SEG3, DURX = VFULL ? DUR3 + SHIFT : V16 ? 16.02 : DUR3;
-const KARAOKE = VFULL || V16;
+// versión completa con el audio largo (?v=full2): intro de 4.88 s + todo lo anterior recorrido
+const VFULL2 = new URLSearchParams(location.search).get('v') === 'full2';
+const OFF = 4.88;
+const SEGFULL2 = [
+  [0, OFF, SC.intro, speed(0, 1), [K(['Si', 0], ['te', 0.5], ['cuesta', 0.64], ['ser', 1.0], ['feliz,', 1.34]), K(['solamente', 2.22], ['ven', 2.72], ['a', 3.24], ['mí', 3.5])]],
+  ...SEGFULL.map(([a0, a1, sc, f, ly, ks]) => [a0 + OFF, a1 + OFF, sc, t => f(t - OFF), ly, (ks || 0) + OFF]),
+];
+const TL = VFULL2 ? SEGFULL2 : VFULL ? SEGFULL : V16 ? SEG16 : SEG3, DURX = VFULL2 ? DUR3 + SHIFT + OFF : VFULL ? DUR3 + SHIFT : V16 ? 16.02 : DUR3;
+const KARAOKE = VFULL2 || VFULL || V16;
 
 function render3(t) {
   const sg = TL.find(s => t >= s[0] && t < s[1]) || TL[TL.length - 1];
@@ -801,15 +848,15 @@ function render3(t) {
   bloom.threshold = sc.thr || 0.85; rpass.scene = sc.s; rpass.camera = camera; composer.render();
   ctx.drawImage(renderer.domElement, 0, 0, W, H);
   ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; sc.fg && sc.fg(lt); ctx.restore();
-  ctx.save(); if (KARAOKE && sg[4] && typeof sg[4][0][0] === 'object') karaoke(sg[4], t, segT, d); else lyric(sg[4], segT, d); ctx.restore();
+  ctx.save(); if (KARAOKE && sg[4] && typeof sg[4][0][0] === 'object') karaoke(sg[4], t - (sg[5] || 0), segT, d); else lyric(sg[4], segT, d); ctx.restore();
   ctx.save();
   const cont = (a, b) => a && b && a[2] === b[2];
   const i = TL.indexOf(sg), prev = TL[i - 1], next = TL[i + 1];
   let f = 0; if (segT < 0.25 && sg[0] > 0 && !cont(prev, sg)) f = 1 - segT / 0.25; if (d - segT < 0.25 && sg[1] < DURX && !cont(sg, next)) f = Math.max(f, 1 - (d - segT) / 0.25);
-  const dark = sc === SC.hearts && (sg[0] === 4 || sg[0] === 5.58);
+  const dark = sc === SC.hearts && !cont(prev, sg);
   if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = dark ? '#000' : '#fff'; ctx.fillRect(0, 0, W, H); }
   if (t < 0.5) { ctx.globalAlpha = 1 - t / 0.5; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
-  if (t > DURX - (V16 && !VFULL ? 0.6 : 1.5)) { ctx.globalAlpha = (t - (DURX - (V16 && !VFULL ? 0.6 : 1.5))) / (V16 && !VFULL ? 0.6 : 1.5); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
+  if (t > DURX - (V16 && !VFULL && !VFULL2 ? 0.6 : 1.5)) { ctx.globalAlpha = (t - (DURX - (V16 && !VFULL && !VFULL2 ? 0.6 : 1.5))) / (V16 && !VFULL && !VFULL2 ? 0.6 : 1.5); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
   ctx.restore();
 }
 window.render = render3; window.DUR = DURX;
