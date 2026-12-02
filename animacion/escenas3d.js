@@ -88,7 +88,8 @@ function buildChar(ch) {
   const side = boy ? ['HHHHHHHH', 'HHHHHHHH', 'SHHHHHHH', 'SSSHHHHH', 'SSSSsHHH', 'SSSSSHHH', 'SSSSSSHH', 'SSSSSSSS'] : hairRows(8, 8, 3);
   const head = pboxMesh(8, 8, 8, [side, mirrorRows(side), fill(8, 8, hair), fill(8, 8, 'S'), ch.head, boy ? fill(8, 8, 'H') : hairRows(8, 8, 4)], pal);
   parts.faces = [ctex(tex(ch.head, pal)), ctex(tex(ch.headSmile, pal))];
-  parts.setSmile = s => { head.material[4].map = parts.faces[s ? 1 : 0]; };
+  parts.setSmile = s => { if (!parts.sleep) head.material[4].map = parts.faces[s ? 1 : 0]; };
+  parts.setSleep = () => { parts.sleep = true; const rows = ch.head.slice(); rows[4] = rows[4].replace(/[WEGb]/g, 'S'); rows[3] = rows[3].replace(/[db]/g, 'S'); rows[4] = rows[4].slice(0, 1) + (boy ? 'ddSSdd' : 'bbSSbb') + rows[4].slice(7); head.material[4].map = ctex(tex(rows, pal)); };
   const arm = [ch.arm, ch.arm, fill(4, 4, ch.arm[0][0]), fill(4, 4, 's'), ch.arm, ch.arm];
   const leg = [ch.leg, ch.leg, fill(4, 4, pants), fill(4, 4, 'X'), ch.leg, ch.leg];
   parts.legL = grp(-2, 12, 0); const lL = pboxMesh(4, 12, 4, leg, pal); lL.position.y = -6 * P; parts.legL.add(lL);
@@ -533,60 +534,62 @@ SC.wind = {
 /* ---- 8. Sueño en versión Roblox 3D ---- */
 SC.dream = {
   build() {
-    const s = newScene(0.5), c = cam(40);
-    s.add(new THREE.HemisphereLight('#8f8ad8', '#3a2a20', 0.7));
-    const moon = sun(s, '#b9c8ff', 1.4, V(5, 9, 6), 9);
-    const lamp = new THREE.PointLight('#ffc27a', 14, 12, 1.6); lamp.position.set(4.6, 3.2, 1); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); s.add(lamp);
-    const wood = document.createElement('canvas'); wood.width = wood.height = 512; const wx = wood.getContext('2d'); const r = rng(41);
-    for (let i = 0; i < 8; i++) { wx.fillStyle = mix('#8b5a34', '#a0703f', r()); wx.fillRect(0, i * 64, 512, 64); wx.fillStyle = 'rgba(60,30,10,0.35)'; wx.fillRect(0, i * 64, 512, 3); for (let k = 0; k < 6; k++) { wx.fillStyle = 'rgba(60,30,10,0.12)'; wx.fillRect(r() * 512, i * 64 + r() * 60, 80 + r() * 120, 2); } }
-    const wt = ctex(wood, false); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(3, 3);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), std({ map: wt, roughness: 0.45, metalness: 0.05 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; s.add(floor);
-    const wallM = std({ color: '#3f3878', roughness: 0.9 }); const wall = new THREE.Mesh(new THREE.PlaneGeometry(24, 16), wallM); wall.position.set(0, 8, -3); wall.receiveShadow = true; s.add(wall);
-    // ventana con luna
-    const wc = document.createElement('canvas'); wc.width = 256; wc.height = 256; const x = wc.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#0b1033'); g.addColorStop(1, '#24306b'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-    x.fillStyle = '#fff6c8'; x.beginPath(); x.arc(170, 80, 34, 0, 7); x.fill(); x.fillStyle = '#0f1438'; x.beginPath(); x.arc(156, 70, 30, 0, 7); x.fill(); x.fillStyle = '#fff'; for (let i = 0; i < 30; i++) x.fillRect(r() * 256, r() * 256, 2, 2);
-    const win = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), new THREE.MeshBasicMaterial({ map: ctex(wc, false) })); win.position.set(4.2, 7.2, -2.95); s.add(win);
-    const frM = std({ color: '#ece6ff', roughness: 0.5 }); [[4.2, 8.65, 3.1, 0.18], [4.2, 5.75, 3.1, 0.18], [2.75, 7.2, 0.18, 3.1], [5.65, 7.2, 0.18, 3.1], [4.2, 7.2, 0.12, 2.8], [4.2, 7.2, 2.8, 0.12]].forEach(([px, py, w, h]) => { const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.15, 2, 0.04), frM); b.position.set(px, py, -2.9); s.add(b); });
-    // cama
-    const rb = (w, h, d, m, rr = 0.15) => { const me = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, rr), m); me.castShadow = me.receiveShadow = true; return me; };
-    const bedW = std({ color: '#8b5a34', roughness: 0.5 });
-    const fr = rb(7, 0.7, 3, bedW); fr.position.set(0, 0.6, 0); s.add(fr);
-    const hb = rb(0.4, 2.6, 3, bedW); hb.position.set(-3.6, 1.3, 0); s.add(hb); const fb = rb(0.4, 1.6, 3, bedW); fb.position.set(3.6, 0.8, 0); s.add(fb);
-    const mat = rb(6.6, 0.6, 2.8, std({ color: '#f5f5ff', roughness: 0.8 }), 0.2); mat.position.set(0, 1.2, 0); s.add(mat);
-    const pil = rb(1.4, 0.55, 2.0, std({ color: '#ffffff', roughness: 0.9 }), 0.25); pil.position.set(-2.6, 1.75, 0); s.add(pil);
-    const bc = document.createElement('canvas'); bc.width = bc.height = 256; const bx = bc.getContext('2d'); bx.fillStyle = '#5b7cfa'; bx.fillRect(0, 0, 256, 256); bx.fillStyle = '#7d97ff'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { bx.beginPath(); heartPath(bx, 32 + i * 64, 18 + j * 64, 14); bx.fill(); }
-    this.blanket = rb(4.3, 2.1, 3.0, std({ map: ctex(bc, false), roughness: 0.95 }), 0.4); this.blanket.position.set(0.9, 2.35, 0.05); s.add(this.blanket);
-    // mesita y lámpara
-    const ns = rb(1.2, 1.6, 1.2, bedW); ns.position.set(4.6, 0.8, 0); s.add(ns);
-    const lb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 16), std({ color: '#ffe0a8', emissive: '#ffb45a', emissiveIntensity: 2.2 })); lb.position.set(4.6, 2.2, 0); s.add(lb);
-    // él dormido
-    this.boy = buildAvatar(true); this.boy.setSleep(true); this.boy.armL.visible = this.boy.armR.visible = false;
-    this.boy.G.rotation.z = Math.PI / 2; this.boy.G.position.set(2.4, 2.25, 0.1); this.boy.G.scale.setScalar(0.92); s.add(this.boy.G);
-    // nube de sueño con ella
+    const s = newScene(0.45), c = cam(40);
+    s.add(new THREE.HemisphereLight('#8f8ad8', '#3a2a20', 0.6));
+    sun(s, '#b9c8ff', 0.9, V(4, 7, 6), 6);
+    // cuarto de bloques: piso y pared de tablones, ventana con luna cuadrada
+    const fl = [], wl = [];
+    for (let x = -4; x <= 4; x++) for (let z = -3; z <= 3; z++) fl.push([x, -0.5, z]);
+    for (let x = -4; x <= 4; x++) for (let y = 0; y <= 8; y++) if (!(x >= 1 && x <= 2 && y >= 4 && y <= 5)) wl.push([x, y + 0.5, -3]);
+    s.add(blocks(fl, 'plank')); s.add(blocks(wl, 'wood'));
+    const sky = document.createElement('canvas'); sky.width = sky.height = 32; const x = sky.getContext('2d'); x.fillStyle = '#0d1338'; x.fillRect(0, 0, 32, 32);
+    x.fillStyle = '#fff'; const r = rng(41); for (let i = 0; i < 14; i++) x.fillRect(Math.floor(r() * 32), Math.floor(r() * 32), 1, 1);
+    x.fillStyle = '#eef2ff'; x.fillRect(16, 5, 9, 9); x.fillStyle = '#c9d2f0'; x.fillRect(18, 7, 2, 2); x.fillRect(21, 10, 3, 2);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: ctex(sky) })); win.position.set(1.5, 5, -3.6); s.add(win);
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 0.06), phys({ color: '#cfe8ff', roughness: 0.05, transparent: true, opacity: 0.18, depthWrite: false })); glass.position.set(1.5, 5, -3); 
+    // cama de Minecraft: base de tablones, cobija roja, almohada blanca
+    const BED = [];
+    for (let i = 0; i < 4; i++) BED.push([-1.5 + i, 0.28, 0, '#8b5a34', 1, 0.56, 1.4]);
+    for (let i = 0; i < 3; i++) BED.push([-0.5 + i, 0.66, 0, '#c9302c', 1.02, 0.22, 1.44]);
+    BED.push([-1.5, 0.66, 0, '#f2f2f2', 1.02, 0.22, 1.44]);
+    s.add(colorBlocks(BED, 0.62, { roughness: 0.85 }));
+    this.blanket = colorBlocks([[0, 0, 0, '#b8282a'], [0, 0.52, 0.02, '#d9413d', 1.02, 0.04, 1.02]], 1, { roughness: 0.95 });
+    this.blanket.scale.set(1.86, 0.5, 0.95); this.blanket.position.set(0.33, 0.73, 0.05); s.add(this.blanket);
+    // mesita con antorcha
+    s.add(blocks([[-2.05 / 0.62, 0.31 / 0.62 + 0.0, 0]], 'plank', 0.62));
+    const stick = new THREE.Mesh(BOXG, std({ color: '#6b4a2c' })); stick.scale.set(0.08, 0.4, 0.08); stick.position.set(-2.05, 0.82, 0); s.add(stick);
+    const flame = new THREE.Mesh(BOXG, std({ color: '#ffd35a', emissive: '#ffb02e', emissiveIntensity: 3 })); flame.scale.setScalar(0.11); flame.position.set(-2.05, 1.06, 0); s.add(flame); this.flame = flame;
+    const lamp = new THREE.PointLight('#ffb766', 7, 7, 1.6); lamp.position.set(-2.05, 1.3, 0.4); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); s.add(lamp); this.lamp = lamp;
+    // él dormido (personaje de bloques, ojos cerrados)
+    this.boy = buildChar(BOY); this.boy.setSleep(); this.boy.pose({});
+    this.boy.G.rotation.z = Math.PI / 2; this.boy.G.scale.setScalar(0.62); this.boy.G.position.set(0.25, 0.67, 0.05); s.add(this.boy.G);
+    // nube de sueño de cubos con ella
     this.cloud = new THREE.Group(); s.add(this.cloud);
-    const cm = phys({ color: '#ffffff', roughness: 0.85, emissive: '#fff0fa', emissiveIntensity: 0.35, sheen: 1, sheenColor: '#ffd6ec' });
-    [[0, 0, 1.7], [-1.6, -0.2, 1.25], [1.6, -0.2, 1.25], [-0.8, 0.9, 1.25], [0.9, 0.9, 1.35], [-2.6, -0.5, 0.9], [2.6, -0.5, 0.9], [0, -0.8, 1.4], [-1.4, -1, 1.0], [1.4, -1, 1.0]].forEach(([px, py, rr]) => { const sp = new THREE.Mesh(new THREE.SphereGeometry(rr, 32, 24), cm); sp.position.set(px, py, -0.6); this.cloud.add(sp); });
-    const glow = new THREE.Mesh(new THREE.CircleGeometry(1.9, 48), new THREE.MeshBasicMaterial({ color: '#ffd1ea', transparent: true, opacity: 0.9 })); glow.scale.set(1.3, 0.95, 1); glow.position.set(0, -0.1, 1.05); this.cloud.add(glow);
-    this.girl = buildAvatar(false); this.girl.G.scale.setScalar(0.42); this.girl.G.position.set(0, -1.15, 1.2); this.cloud.add(this.girl.G);
-    this.bubbles = [[-2.3, 3.3, 0.22, 0.6], [-1.9, 4.0, 0.32, 0.9], [-1.3, 4.8, 0.42, 1.2]].map(([px, py, rr, st]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(rr, 24, 16), cm); m.position.set(px, py, 0.6); s.add(m); return [m, st]; });
+    const CL = []; const rc = rng(12);
+    for (let i = -6; i <= 6; i++) for (let j = -3; j <= 3; j++) { const e = (i * i) / 40 + (j * j) / 10; if (e < 1 || (e < 1.25 && rc() < 0.5)) CL.push([i, j, 0, (i + j) % 2 ? '#ffffff' : '#fff2f9']); }
+    const cm = colorBlocks(CL, 0.24, { roughness: 0.9, emissive: '#ffe6f4', emissiveIntensity: 0.35 }); cm.position.z = -0.25; cm.castShadow = false; this.cloud.add(cm);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.1), new THREE.MeshBasicMaterial({ color: '#ffd1ea', transparent: true, opacity: 0.85 })); glow.position.z = -0.1; this.cloud.add(glow);
+    this.girl = buildChar(GIRL); this.girl.G.scale.setScalar(0.4); this.girl.G.position.set(0, -0.42, 0.05); this.cloud.add(this.girl.G);
+    this.bubbles = [[-0.8, 1.45, 0.12, 0.6], [-0.6, 1.95, 0.18, 0.9], [-0.3, 2.5, 0.24, 1.2]].map(([px, py, rr, st]) => { const m = colorBlocks([[0, 0, 0, '#ffffff']], rr, { roughness: 0.9, emissive: '#fff0fa', emissiveIntensity: 0.3 }); m.position.set(px, py, 0.3); s.add(m); return [m, st]; });
     Object.assign(this, { s, c });
   },
   update(t) {
-    const br = Math.sin(t * 2.2); this.blanket.scale.y = 1 + br * 0.03; this.boy.pose({ headZ: br * 0.02 });
-    this.bubbles.forEach(([m, st]) => { const k = easeOutBack((t - st) / 0.35); m.visible = k > 0; m.scale.setScalar(Math.max(0.001, k)); });
-    const ck = easeOutBack((t - 1.5) / 0.6); this.cloud.visible = ck > 0; this.cloud.scale.setScalar(Math.max(0.001, ck)); this.cloud.position.set(0.2, 7.2 + Math.sin(t * 1.6) * 0.12, 0);
-    this.girl.pose({ armR: 2.1 + Math.sin(t * 6) * 0.25, armL: 0.3, headZ: Math.sin(t * 2) * 0.08 });
-    this.c.position.set(0.2, 4.4, 16.5); this.c.lookAt(0.2, 4.1, 0);
-    this.headScreen = toScreen(V(-2.2, 2.6, 0.6), this.c); this.cloudScreen = toScreen(V(0.2, 7.2, 0.5), this.c); this.ck = ck;
+    const br = Math.sin(t * 2.2); this.blanket.scale.y = 0.5 * (1 + br * 0.04);
+    this.flame.scale.setScalar(0.11 * (1 + Math.sin(t * 17) * 0.12)); this.lamp.intensity = 7 + Math.sin(t * 13) * 0.8;
+    this.bubbles.forEach(([m, st]) => { const k = easeOutBack((t - st) / 0.35); m.visible = k > 0; m.scale.setScalar(Math.max(0.001, k)); m.rotation.y = t; });
+    const ck = easeOutBack((t - 1.5) / 0.6); this.cloud.visible = ck > 0; this.cloud.scale.setScalar(Math.max(0.001, ck)); this.cloud.position.set(0.15, 3.55 + Math.sin(t * 1.6) * 0.06, 0.3);
+    this.girl.pose({ armR: 2.3 + Math.sin(t * 6) * 0.35, armL: 0.2, smile: true, headY: Math.sin(t * 2) * 0.15 });
+    this.c.position.set(0.1, 2.0, 8.6); this.c.lookAt(0.1, 1.85, 0);
+    this.headScreen = toScreen(V(-0.85, 0.95, 0.3), this.c); this.cloudScreen = toScreen(V(0.15, 3.55, 0.3), this.c); this.ck = ck;
     bloom.strength = 0.35;
     return this.c;
   },
   bg() { ctx.fillStyle = '#2d2a5a'; ctx.fillRect(0, 0, W, H); },
   fg(t) {
-    const [hx, hy] = this.headScreen; ctx.font = `900 42px ${FONT}`; ctx.textAlign = 'center';
-    for (let i = 0; i < 3; i++) { const lt = (t + i * 0.7) % 2.1; ctx.globalAlpha = Math.sin(lt / 2.1 * Math.PI); ctx.fillStyle = '#fff'; ctx.fillText('z', hx + 40 + lt * 50 + Math.sin(lt * 4) * 10, hy - 40 - lt * 120); } ctx.globalAlpha = 1;
-    if (this.ck > 0.5) { const [cx, cy] = this.cloudScreen, r = rng(26); for (let i = 0; i < 9; i++) { const a = r() * 6.28, p = r() * 6; ctx.globalAlpha = Math.max(0, Math.sin(t * 3 + p)); sparkle(ctx, cx + Math.cos(a) * 250, cy + Math.sin(a) * 130, 12, '#ffd23f'); }
-      ctx.globalAlpha = 1; ctx.fillStyle = '#ff3b6b'; heartPath(ctx, cx - 190, cy - 30 + Math.sin(t * 3) * 6, 16); ctx.fill(); heartPath(ctx, cx + 190, cy - 50 + Math.cos(t * 3) * 6, 12); ctx.fill(); }
+    const [hx, hy] = this.headScreen;
+    for (let i = 0; i < 3; i++) { const lt = (t + i * 0.7) % 2.1; ctx.globalAlpha = Math.sin(lt / 2.1 * Math.PI); pix(ctx, hx + 30 + lt * 50 + Math.sin(lt * 4) * 10, hy - 40 - lt * 120, 5, ['ZZZZ', '..Z.', '.Z..', 'ZZZZ'], { Z: '#ffffff' }); } ctx.globalAlpha = 1;
+    if (this.ck > 0.5) { const [cx, cy] = this.cloudScreen, r = rng(26); for (let i = 0; i < 9; i++) { const a = r() * 6.28, p = r() * 6; ctx.globalAlpha = Math.max(0, Math.sin(t * 3 + p)); sparkle(ctx, cx + Math.cos(a) * 250, cy + Math.sin(a) * 140, 12, '#ffd23f'); }
+      ctx.globalAlpha = 1; pixHeart(ctx, cx - 230, cy - 60 + Math.sin(t * 3) * 6, 6); pixHeart(ctx, cx + 190, cy - 80 + Math.cos(t * 3) * 6, 5); }
   },
 };
 
