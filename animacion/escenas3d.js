@@ -212,42 +212,53 @@ SC.mirror = {
     const key = new THREE.DirectionalLight('#ffffff', 2.4); key.position.set(3, 4, 6); s.add(key);
     const rim = new THREE.PointLight('#ff7ac8', 25, 0, 2); rim.position.set(-3, 2, 3); s.add(rim);
     const M = new THREE.Group(); s.add(M);
-    const gold = phys({ color: '#f2c14e', metalness: 1, roughness: 0.17, clearcoat: 0.6 });
-    const frame = new THREE.Mesh(new THREE.TorusGeometry(1, 0.09, 28, 140), gold); frame.scale.set(1, 1.32, 1); M.add(frame);
-    const inner = new THREE.Mesh(new THREE.TorusGeometry(0.93, 0.025, 12, 140), phys({ color: '#ff8fbf', metalness: 0.7, roughness: 0.25 })); inner.scale.set(1, 1.32, 1); inner.position.z = 0.03; M.add(inner);
-    const pearlM = phys({ color: '#fff6e8', roughness: 0.12, metalness: 0.25, iridescence: 0.8, clearcoat: 1 });
-    for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2; const p = new THREE.Mesh(new THREE.SphereGeometry(i % 2 ? 0.06 : 0.08, 20, 14), i % 2 ? gold : pearlM); p.position.set(Math.cos(a) * 1.12, Math.sin(a) * 1.46, 0.02); M.add(p); }
+    // marco de bloques de oro en óvalo pixelado
+    const B = 0.1, AX = 1.08, AY = 1.42, FR = [], r0 = rng(9), GOLDS = ['#f2c14e', '#e6ad2e', '#ffd86b', '#d99b22'];
+    const mask = document.createElement('canvas'); const NX = Math.round(AX * 2 / B), NY = Math.round(AY * 2 / B); mask.width = NX; mask.height = NY; const mx = mask.getContext('2d'); mx.fillStyle = '#000'; mx.fillRect(0, 0, NX, NY);
+    for (let i = -NX / 2; i < NX / 2; i++) for (let j = -NY / 2; j < NY / 2; j++) {
+      const x = (i + 0.5) * B, y = (j + 0.5) * B, e = Math.sqrt((x / AX) ** 2 + (y / AY) ** 2);
+      if (e < 0.8) { mx.fillStyle = '#fff'; mx.fillRect(i + NX / 2, NY / 2 - 1 - j, 1, 1); }
+      else if (e < 0.87) FR.push([i + 0.5, j + 0.5, 0.3, (i + j) % 2 ? '#ff8fbf' : '#ff6fa8']);
+      else if (e < 1.13) { const g = GOLDS[Math.floor(r0() * 4)]; FR.push([i + 0.5, j + 0.5, 0, g, 1, 1, 1.6]); }
+      if (e < 1.13) FR.push([i + 0.5, j + 0.5, -0.8, '#b8861c']);
+    }
+    M.add(colorBlocks(FR, B, { roughness: 0.28, metalness: 0.85 }));
+    // perlas/pepitas de oro y gemas de bloque alrededor
+    const NUG = []; for (let i = 0; i < 28; i++) { const an = i / 28 * Math.PI * 2; NUG.push([Math.cos(an) * 1.2 / 0.07, Math.sin(an) * 1.57 / 0.07, 0.6, i % 2 ? '#fff6e8' : '#ffd86b']); }
+    M.add(colorBlocks(NUG, 0.07, { roughness: 0.2, metalness: 0.4, clearcoat: 1 }));
     this.gems = [];
-    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; const g = new THREE.Mesh(new THREE.OctahedronGeometry(0.085), phys({ color: i % 2 ? '#ff4d8d' : '#5ee7ff', roughness: 0.02, metalness: 0.1, clearcoat: 1, emissive: i % 2 ? '#ff2070' : '#20c0ff', emissiveIntensity: 0.6 }));
-      g.position.set(Math.cos(a) * 1.0, Math.sin(a) * 1.32, 0.1); M.add(g); this.gems.push(g); }
-    // corazón de la corona
-    const hs = new THREE.Shape(); hs.moveTo(5, 5); hs.bezierCurveTo(5, 5, 4, 0, 0, 0); hs.bezierCurveTo(-6, 0, -6, 7, -6, 7); hs.bezierCurveTo(-6, 11, -3, 15.4, 5, 19); hs.bezierCurveTo(12, 15.4, 16, 11, 16, 7); hs.bezierCurveTo(16, 7, 16, 0, 10, 0); hs.bezierCurveTo(7, 0, 5, 5, 5, 5);
-    const hg = new THREE.ExtrudeGeometry(hs, { depth: 3, bevelEnabled: true, bevelThickness: 1.5, bevelSize: 1.2, bevelSegments: 4, curveSegments: 24 }); hg.center(); hg.rotateZ(Math.PI);
-    this.crest = new THREE.Group(); this.crest.position.set(0, 1.68, 0.05); M.add(this.crest);
-    const hGold = new THREE.Mesh(hg, gold); hGold.scale.setScalar(0.022); hGold.position.z = -0.03; this.crest.add(hGold);
-    const hRed = new THREE.Mesh(hg, phys({ color: '#ff2a55', roughness: 0.15, clearcoat: 1, emissive: '#ff1040', emissiveIntensity: 0.35 })); hRed.scale.setScalar(0.016); hRed.position.z = 0.04; this.crest.add(hRed);
-    // lazo
-    const bowM = phys({ color: '#ff6fa8', roughness: 0.35, sheen: 1, sheenColor: '#ffd1e6' });
-    [-1, 1].forEach(sd => { const l = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.045, 12, 30), bowM); l.scale.set(1.3, 0.8, 1); l.position.set(sd * 0.16, -1.58, 0.05); M.add(l); });
-    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), bowM); knot.position.set(0, -1.58, 0.07); M.add(knot);
-    // cristal con la foto
-    const pt = photoTex(CARA2); const ax = 0.9 / 1.22; pt.repeat.set(ax, 1); pt.offset.set((1 - ax) / 2, 0);
-    this.glassM = std({ map: pt, emissiveMap: pt, emissive: '#ffffff', emissiveIntensity: 0.3, roughness: 0.12, metalness: 0 });
-    const disc = new THREE.CircleGeometry(1, 96);
-    const glass = new THREE.Mesh(disc, this.glassM); glass.scale.set(0.9, 1.22, 1); M.add(glass);
-    this.fogM = new THREE.MeshBasicMaterial({ color: '#fff0f8', transparent: true, opacity: 1 });
-    const fog = new THREE.Mesh(disc, this.fogM); fog.scale.set(0.9, 1.22, 1); fog.position.z = 0.006; M.add(fog);
-    const sc = document.createElement('canvas'); sc.width = 256; sc.height = 256; const sx = sc.getContext('2d');
-    sx.fillStyle = 'rgba(255,255,255,0.55)'; sx.beginPath(); sx.moveTo(60, 0); sx.lineTo(100, 0); sx.lineTo(40, 256); sx.lineTo(0, 256); sx.fill();
-    sx.fillStyle = 'rgba(255,255,255,0.3)'; sx.beginPath(); sx.moveTo(115, 0); sx.lineTo(128, 0); sx.lineTo(68, 256); sx.lineTo(55, 256); sx.fill();
-    this.shineT = ctex(sc, false); this.shineT.wrapS = THREE.RepeatWrapping; this.shineT.repeat.set(0.5, 1);
-    const shine = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({ map: this.shineT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); shine.scale.set(0.9, 1.22, 1); shine.position.z = 0.012; M.add(shine);
-    const back = new THREE.Mesh(new THREE.CircleGeometry(1.1, 64), gold); back.scale.set(1, 1.32, 1); back.rotation.y = Math.PI; back.position.z = -0.04; M.add(back);
-    // diamante
-    const pts = [[0.001, -1.05], [1, 0], [1, 0.07], [0.62, 0.46], [0.001, 0.46]].map(([x, y]) => new THREE.Vector2(x, y));
-    const dg = new THREE.LatheGeometry(pts, 10); this.dMat = phys({ color: '#c8f4ff', roughness: 0, metalness: 0.05, iridescence: 1, iridescenceIOR: 1.6, clearcoat: 1, flatShading: true, envMapIntensity: 1.6, emissive: '#4fb3ff', emissiveIntensity: 0.06, transparent: true, opacity: 0.96 });
-    this.D = new THREE.Mesh(dg, this.dMat); this.D.visible = false; s.add(this.D);
-    this.minis = []; for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(dg, this.dMat); m.scale.setScalar(0.17); m.visible = false; s.add(m); this.minis.push(m); }
+    for (let i = 0; i < 8; i++) { const an = i / 8 * Math.PI * 2 + Math.PI / 8; const g = new THREE.Mesh(BOXG, phys({ color: i % 2 ? '#ff4d8d' : '#5ee7ff', roughness: 0.05, metalness: 0.1, clearcoat: 1, emissive: i % 2 ? '#ff2070' : '#20c0ff', emissiveIntensity: 0.6 }));
+      g.scale.setScalar(0.13); g.position.set(Math.cos(an) * AX * 1.0, Math.sin(an) * AY * 1.0, 0.12); M.add(g); this.gems.push(g); }
+    // corona: corazón de píxeles rojo con borde dorado
+    this.crest = new THREE.Group(); this.crest.position.set(0, AY + 0.28, 0.05); M.add(this.crest);
+    const HL = []; HEART.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') HL.push([i - 3, 2.5 - j, 0.4, (i === 1 && j === 1) ? '#ffd1dc' : '#ff2a55']); }));
+    HEART.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') HL.push([i - 3, 2.5 - j, -0.4, '#f2c14e', 1.3, 1.3, 1]); }));
+    this.crest.add(colorBlocks(HL, 0.075, { roughness: 0.2, metalness: 0.3, emissive: '#ff1040', emissiveIntensity: 0.15 }));
+    // lazo de píxeles
+    const BOW = ['PP...PP', 'PPP.PPP', 'PPPKPPP', 'PPP.PPP', 'PP...PP'], BL = [];
+    BOW.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') BL.push([i - 3, 2 - j, 0, ch === 'K' ? '#ff3f8a' : ((i + j) % 2 ? '#ff6fa8' : '#ff8fbf')]); }));
+    const bow = colorBlocks(BL, 0.07, { roughness: 0.5 }); bow.position.set(0, -AY - 0.12, 0.12); M.add(bow);
+    // cristal con la foto (borde escalonado tipo Minecraft)
+    const mt = ctex(mask);
+    const pt = photoTex(CARA2);
+    pt.repeat.set(0.76, 1); pt.offset.set(0.12, 0);
+    this.glassM = std({ map: pt, emissiveMap: pt, emissive: '#ffffff', emissiveIntensity: 0.3, roughness: 0.12, metalness: 0, alphaMap: mt, alphaTest: 0.5 });
+    const pg = new THREE.PlaneGeometry(AX * 2, AY * 2);
+    M.add(new THREE.Mesh(pg, this.glassM));
+    this.fogM = new THREE.MeshBasicMaterial({ color: '#fff0f8', transparent: true, opacity: 1, alphaMap: mt });
+    const fog = new THREE.Mesh(pg, this.fogM); fog.position.z = 0.006; M.add(fog);
+    const sc = document.createElement('canvas'); sc.width = 32; sc.height = 32; const sx = sc.getContext('2d');
+    sx.fillStyle = 'rgba(255,255,255,0.55)'; for (let y = 0; y < 32; y++) sx.fillRect(Math.round(8 - y * 0.25), y, 4, 1);
+    sx.fillStyle = 'rgba(255,255,255,0.3)'; for (let y = 0; y < 32; y++) sx.fillRect(Math.round(15 - y * 0.25), y, 2, 1);
+    this.shineT = ctex(sc); this.shineT.wrapS = THREE.RepeatWrapping; this.shineT.repeat.set(0.5, 1);
+    const shine = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: this.shineT, alphaMap: mt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); shine.position.z = 0.012; M.add(shine);
+    // diamante de vóxeles
+    const GEM = ['....OOOOOOO....', '...OLLWLLLLO...', '..OLWWLLLLLCO..', '.OLLLLLLLLCCCO.', 'OCCCCCCCCCCCCCO', '.OCLLLLLLLLCCO.', '..OCLLLLLLCCO..', '...OCLLLLCCO...', '....OCLLCCO....', '.....OCCCO.....', '......OCO......', '.......O.......'];
+    const GC = { O: '#1c8f99', L: '#8ff3f0', W: '#ffffff', C: '#3fd0d4' }, GL = [];
+    GEM.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; for (let z = -1; z <= 1; z++) GL.push([i - 7, 5.5 - j, z, GC[ch]]); }));
+    this.dMat = { roughness: 0.05, metalness: 0.1, clearcoat: 1, emissive: '#2fc8d0', emissiveIntensity: 0.12 };
+    this.D = colorBlocks(GL, 0.14, this.dMat); this.D.visible = false; s.add(this.D);
+    this.minis = []; for (let i = 0; i < 6; i++) { const m = colorBlocks(GL, 0.14, this.dMat); m.castShadow = false; m.scale.setScalar(0.2); m.visible = false; s.add(m); this.minis.push(m); }
     Object.assign(this, { s, c, M });
   },
   update(t) {
@@ -265,7 +276,7 @@ SC.mirror = {
     M.visible = !this.swapped; this.D.visible = this.swapped;
     if (this.swapped) {
       const k = easeOutBack((t - 3.5) / 0.7), pop = 1 + 0.05 * Math.sin(t * 2.5);
-      this.D.scale.setScalar(Math.max(0.001, 1.05 * k * pop)); this.D.position.set(0, 0.45 + bob, 0); this.D.rotation.set(0.25 + Math.sin(t) * 0.1, phi + t * 0.9, 0);
+      this.D.scale.setScalar(Math.max(0.001, 1.05 * k * pop)); this.D.position.set(0, 0.35 + bob, 0); this.D.rotation.set(0.25 + Math.sin(t) * 0.1, phi + t * 0.9, 0);
       this.minis.forEach((m, i) => { const a = t * 1.2 + i * 1.047; m.visible = t > 3.8; m.position.set(Math.cos(a) * 2.1, 0.5 + Math.sin(a * 2) * 0.2, Math.sin(a) * 1.2); m.rotation.y = t * 3 + i; });
     }
     bloom.strength = this.swapped ? 0.32 : 0.22 + clamp((t - 2.6) / 0.9, 0, 1) * 0.4;
@@ -286,7 +297,7 @@ SC.mirror = {
     const r = rng(33);
     for (let i = 0; i < 16; i++) { const x = (r() * W + Math.sin(t * 1.5 + i) * 40), y = ((t * (60 + r() * 60) + r() * H) % (H + 100)) - 50;
       ctx.save(); ctx.translate(x, y); ctx.rotate(t * 2 + i); ctx.globalAlpha = 0.8;
-      if (i % 3) { ctx.fillStyle = i % 2 ? '#ff8fbf' : '#ffc2dc'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 5, 0, 0, 7); ctx.fill(); } else { ctx.fillStyle = '#ff3b6b'; heartPath(ctx, 0, -6, 9); ctx.fill(); }
+      if (i % 3) { ctx.fillStyle = i % 2 ? '#ff8fbf' : '#ffc2dc'; ctx.fillRect(-8, -4, 16, 8); } else { pixHeart(ctx, -10, -9, 3); }
       ctx.restore(); }
     const cy = 560;
     if (t > 0.9) { for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2 + t * 1.4, rr2 = this.swapped ? 330 : 290;
