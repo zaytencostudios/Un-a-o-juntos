@@ -1,5 +1,5 @@
 // Renderiza una página de animación cuadro a cuadro y genera el MP4 con la música.
-// Uso: node render.mjs [salida.mp4] [--page pagina.html] [--music musica.wav] [--preview t1,t2,...] [--from s --to s]
+// Uso: node render.mjs [salida.mp4] [--page pagina.html] [--music musica.wav] [--preview t1,t2,...] [--from s --to s] [--fps n]
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,7 @@ const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 const out = args.find(a => a.endsWith('.mp4') && !a.startsWith('--')) || path.join(dir, 'ojala_nosotros.mp4');
 const pageFile = arg('--page', 'index.html'), musicFile = arg('--music', 'musica.wav');
 const preview = arg('--preview', null);
-const FPS = 30;
+const FPS = Number(arg('--fps', 30));
 
 // servidor estático local (los módulos ES no cargan desde file://)
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.png': 'image/png', '.json': 'application/json' };
