@@ -1005,11 +1005,9 @@ SC.h2 = {
   bg() { ctx.fillStyle = '#3a2a20'; ctx.fillRect(0, 0, W, H); },
   fg(t) {
     ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(0, 0, W, 660);
-    chatB('hola, una disculpa por no mandar mensaje', 680, 70, true, (t - 0.3) / 0.35);
-    chatB('estoy en semana de exámenes y ando haciendo una presentación', 680, 190, true, (t - 1.1) / 0.35);
-    chatB('¿qué tal estás?', 680, 345, true, (t - 1.9) / 0.35);
-    if (t > 3.0) { const a = ease((t - 3.0) / 0.4); ctx.save(); ctx.globalAlpha = a; ctx.font = `700 24px ${FONT}`; ctx.fillStyle = '#ffe9a8'; ctx.textAlign = 'center'; ctx.fillText('— al día siguiente —', W / 2, 445); ctx.restore(); }
-    chatB('jajas tranqui, no debes dar explicaciones', 40, 480, false, (t - 3.5) / 0.35);
+    chatB('Holaaa, una disculpa por no mandar mensaje o algo. Estoy en semana de exámenes y ando haciendo una presentación. ¿Qué tal estás?', 680, 70, true, (t - 0.5) / 0.35);
+    if (t > 3.0) { const a = ease((t - 3.0) / 0.4); ctx.save(); ctx.globalAlpha = a; ctx.font = `700 24px ${FONT}`; ctx.fillStyle = '#ffe9a8'; ctx.textAlign = 'center'; ctx.fillText('— al día siguiente —', W / 2, 360); ctx.restore(); }
+    chatB('Jshaskja tranquii no debes de dar explicaciones', 40, 395, false, (t - 3.5) / 0.35);
     if (t > 4.3) { const k = easeOutBack((t - 4.3) / 0.4); ctx.save(); ctx.translate(560, 700); ctx.scale(k * 0.75, k * 0.75);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(-150, -55, 300, 110); ctx.fillStyle = '#e8202e'; ctx.fillRect(-150, -55, 300, 34);
       ctx.fillStyle = '#fff'; ctx.font = `800 22px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('DICIEMBRE', 0, -38);
@@ -1083,8 +1081,7 @@ SC.h4 = {
   update(t) {
     const hop = t < 1.4, k = ease(t / 1.4), jump = Math.abs(Math.sin(t * 7)) * (hop ? 0.45 : 0.08);
     this.bun.G.position.set(lerp(3.5, 0.6, k), 0.5 + 6.5 * 0.085 + 0.02 + jump, 1.4); this.bun.G.rotation.y = hop ? -0.6 : -0.25 + Math.sin(t * 2) * 0.1;
-    const mood = t < 2.4 ? 'cry' : t < 3.8 ? 'angel' : 'heart'; this.bun.setMood(mood, t);
-    if (mood === 'angel') this.bun.G.position.y += 0.35 + Math.sin(t * 5) * 0.08;
+    this.bun.setMood('heart', t);
     const love = t > 1.2; this.girl.pose({ armL: love ? 0.5 : 0.1, armR: love ? 0.5 : 0.1, armLx: love ? -0.6 : 0, armRx: love ? -0.6 : 0, headY: -0.35, headX: 0.25, smile: love });
     const a = Math.sin(t * 0.3) * 0.12; this.c.position.set(Math.sin(a) * 6 - 0.1, 2.1, 9.0); this.c.lookAt(-0.05, 1.2, 0.8);
     this.gS = toScreen(V(-0.8, 2.6, 0.6), this.c); this.bS = toScreen(V(this.bun.G.position.x, this.bun.G.position.y + 0.9, 1.4), this.c);
@@ -1092,11 +1089,10 @@ SC.h4 = {
   },
   bg(t) { nightBg(t); },
   fg(t) {
-    nameTag('Boom', this.bS[0], this.bS[1] - (t > 2.4 && t < 3.8 ? 40 : 0), ease((t - 0.6) / 0.4));
     chatB('Ayyyy pero q tiernoooo', 40, 120, false, (t - 1.4) / 0.35, 34);
-    chatB('AWWWWW', 40, 250, false, (t - 4.0) / 0.35, 40);
-    if (t > 3.8) { const [x, y] = this.gS, p = 1 + Math.sin(t * 9) * 0.12; const s2 = Math.round(7 * p * easeOutBack((t - 3.8) / 0.4)); pixHeart(ctx, x - 3.5 * s2, y - 60 - 3 * s2, s2);
-      const r = rng(8); for (let i = 0; i < 8; i++) { const d = (t - 3.8 - r() * 1.2); if (d < 0) continue; const dd = d % 1.6; ctx.globalAlpha = Math.max(0, 1 - dd / 1.6); pixHeart(ctx, x + (r() - 0.5) * 300, y - 60 - dd * 220, 3 + Math.floor(r() * 3), r() < .5 ? '#ff3b6b' : '#ff8fbf'); } ctx.globalAlpha = 1; }
+    chatB('AWWWWW', 40, 250, false, (t - 3.2) / 0.35, 40);
+    if (t > 2.0) { const [x, y] = this.gS, p = 1 + Math.sin(t * 9) * 0.12; const s2 = Math.round(7 * p * easeOutBack((t - 2.0) / 0.4)); pixHeart(ctx, x - 3.5 * s2, y - 60 - 3 * s2, s2);
+      const r = rng(8); for (let i = 0; i < 8; i++) { const d = (t - 2.0 - r() * 1.2); if (d < 0) continue; const dd = d % 1.6; ctx.globalAlpha = Math.max(0, 1 - dd / 1.6); pixHeart(ctx, x + (r() - 0.5) * 300, y - 60 - dd * 220, 3 + Math.floor(r() * 3), r() < .5 ? '#ff3b6b' : '#ff8fbf'); } ctx.globalAlpha = 1; }
   },
 };
 
@@ -1139,7 +1135,7 @@ SC.h5 = {
   },
   bg(t) { SC.h1.bg(t); },
   fg(t) {
-    nameTag('Ranita', this.fS[0], this.fS[1], ease((t - 1.3) / 0.4)); if (t > 2.9) nameTag('Platanito', this.nS[0], this.nS[1], ease((t - 2.9) / 0.4));
+    nameTag('Boom', this.fS[0], this.fS[1], ease((t - 1.3) / 0.4)); if (t > 2.9) nameTag('Platanito', this.nS[0], this.nS[1], ease((t - 2.9) / 0.4));
     if (t > 3.5) { const [x, y] = this.hS; pixHeart(ctx, x - 24, y - 20 + Math.sin(t * 4) * 6, 7); }
   },
 };
@@ -1167,7 +1163,7 @@ SC.h6 = {
   update(t) {
     this.st.forEach(([m, n], i) => { const g = clamp((t - 0.3 - i * 0.35) / 1.2, 0, 1); m.count = Math.max(1, Math.floor(n * g)); m.visible = g > 0; });
     this.heads.forEach((m, i) => { const k = easeOutBack((t - 1.5 - i * 0.35) / 0.5); m.visible = k > 0; m.scale.setScalar(Math.max(0.001, k * (1 + Math.sin(t * 3 + i) * 0.04))); m.rotation.y = Math.sin(t * 1.5 + i) * 0.25; });
-    this.bun.setMood('angel', t); this.bun.G.position.y = 1.3 + Math.sin(t * 4) * 0.08; this.bun.G.rotation.y = 0.35;
+    this.bun.setMood('heart', t); this.bun.G.position.y = 1.3 + Math.sin(t * 4) * 0.08; this.bun.G.rotation.y = 0.35;
     const ck = ((t - 0.6) * 0.7) % 1; this.chev.visible = t > 0.6; this.chev.position.set(lerp(-0.5, 0.2, ck), 1.2 + ck * 0.15, 1.7); this.chev.scale.setScalar(0.6 + ck * 0.5);
     const a = Math.sin(t * 0.3) * 0.1; this.c.position.set(Math.sin(a) * 6, 2.0, 8.4); this.c.lookAt(-0.1, 1.45, 1.0);
     bloom.strength = 0.35; return this.c;
@@ -1199,8 +1195,8 @@ const SEGH = [
   [6, 12, SC.h2, speed(6, 1), ['Hasta que por fin', 'le escribí…']],
   [12, 16.2, SC.h3, speed(12, 1), ['Me fui a México', 'a ver a mi familia…', 'y la dejé solita en Suiza']],
   [16.2, 22, SC.h3, speed(12, 1), ['Pero la conversación', 'no se murió…', '¡parecíamos inseparables!']],
-  [22, 28, SC.h4, speed(22, 1), ['Y la enamoré', 'con una ovejita', 'llamada Boom']],
-  [28, 33.5, SC.h5, speed(28, 1), ['Luego llegaron', 'nuestros hijitos:', 'la Ranita y Platanito']],
+  [22, 28, SC.h4, speed(22, 1), ['Y la enamoré', 'con una ovejita', 'de Instagram']],
+  [28, 33.5, SC.h5, speed(28, 1), ['Luego llegaron', 'nuestros hijitos: la', 'ranita Boom y Platanito']],
   [33.5, 39.5, SC.h6, speed(33.5, 1), ['Nos hacíamos dibujitos…', 'maravillosa, chistosa,', 'creativa… y un poco enojona']],
   [39.5, 44, SC.h7, speed(39.5, 1), null],
 ];
