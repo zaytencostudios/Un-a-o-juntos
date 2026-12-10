@@ -1201,7 +1201,206 @@ const SEGH = [
   [39.5, 44, SC.h7, speed(39.5, 1), null],
 ];
 
-const TL = VHIST ? SEGH : VSONG ? SEGSONG : VFULL2 ? SEGFULL2 : VFULL ? SEGFULL : V16 ? SEG16 : SEG3, DURX = VHIST ? 44 : VSONG ? DSONG : VFULL2 ? DUR3 + SHIFT + OFF : VFULL ? DUR3 + SHIFT : V16 ? 16.02 : DUR3;
+/* ---- historia, parte 2: osito Bebé, la Bahnhof, el día dormido ---- */
+// globo de diálogo blanco con colita hacia quien habla
+function sayB(txt, sx, sy, a, up = true, fs = 34) {
+  if (a <= 0) return; ctx.save(); ctx.font = `800 ${fs}px ${FONT}`;
+  const words = txt.split(' '), lines = []; let cur = ''; words.forEach(w => { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > 420 && cur) { lines.push(cur); cur = w; } else cur = tt; }); lines.push(cur);
+  const lw = Math.max(...lines.map(l => ctx.measureText(l).width)), pw = lw + 48, ph = lines.length * fs * 1.2 + 30;
+  const bx = clamp(sx - pw / 2, 20, W - 20 - pw), by = up ? sy - 40 - ph : sy + 40, k = easeOutBack(clamp(a, 0, 1));
+  ctx.translate(sx, sy); ctx.scale(k, k); ctx.translate(-sx, -sy); ctx.globalAlpha = clamp(a * 2, 0, 1);
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2a1a30'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(bx, by, pw, ph, 26); ctx.fill(); ctx.stroke();
+  const tx = clamp(sx, bx + 30, bx + pw - 30); ctx.beginPath(); if (up) { ctx.moveTo(tx - 16, by + ph - 3); ctx.lineTo(sx, sy - 8); ctx.lineTo(tx + 16, by + ph - 3); } else { ctx.moveTo(tx - 16, by + 3); ctx.lineTo(sx, sy + 8); ctx.lineTo(tx + 16, by + 3); } ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(tx - 13, up ? by + ph - 8 : by + 2, 26, 7);
+  ctx.fillStyle = '#2a1a30'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; lines.forEach((l, i) => ctx.fillText(l, bx + pw / 2, by + 15 + i * fs * 1.2)); ctx.restore();
+}
+// Bebé: osito de peluche blanco
+function buildBear() {
+  const b = 0.04, G = new THREE.Group(), R = { G }, W1 = '#f4f1ea', W2 = '#e9e5dc', col = (x, y, z) => (x + y + z) % 2 ? W1 : W2;
+  const body = vox(5, 5, 4, col).map(p => [p[0], p[1] + 5, p[2], p[3]]);
+  for (const sx of [-2.5, 2.5]) { vox(2, 2, 3, col).forEach(p => body.push([p[0] + sx, p[1] + 2, p[2] + 3, p[3]])); [[-1, 1], [0, 1], [1, 1], [0, 2], [-1, 2], [1, 2], [0, 3]].forEach(([dx, dy]) => body.push([sx + dx, dy, 6.2, dy === 3 || Math.abs(dx) === 1 && dy === 2 ? '#c4c0b8' : '#b5b0a8'])); }
+  for (const sx of [-5.5, 5.5]) vox(1.5, 3, 1.5, col).forEach(p => body.push([p[0] + sx, p[1] + 6, p[2] + 1, p[3]]));
+  G.add(colorBlocks(body, b, { roughness: 0.95 }));
+  R.head = new THREE.Group(); R.head.position.y = 11 * b; G.add(R.head);
+  const zf = (x, y) => Math.floor(4.5 * Math.sqrt(Math.max(0, 1 - (x / 5) ** 2 - (y / 4.5) ** 2)));
+  const hd = vox(5, 4.5, 4.5, col).map(p => [p[0], p[1] + 4, p[2], p[3]]);
+  vox(2, 1.5, 1.5, () => '#fbf9f4').forEach(p => hd.push([p[0], p[1] + 2.5, p[2] + zf(0, -1.5) + 0.5, p[3]]));
+  hd.push([-0.5, 3.4, zf(0, -1.5) + 2.2, '#151515'], [0.5, 3.4, zf(0, -1.5) + 2.2, '#151515'], [0, 2.4, zf(0, -1.5) + 2.1, '#151515']);
+  hd.push([-2.3, 5.2, zf(2.3, 1.2) + 0.6, '#151515'], [2.3, 5.2, zf(2.3, 1.2) + 0.6, '#151515']);
+  for (const sx of [-4, 4]) vox(1.6, 1.6, 1, col).forEach(p => hd.push([p[0] + sx, p[1] + 8, p[2], p[3]]));
+  R.head.add(colorBlocks(hd, b, { roughness: 0.95 }));
+  shadows(G); return R;
+}
+const FRIEND = { ...GIRL, pal: { ...GIRL.pal, Y: '#3a2418', y: '#2a1a10', W: '#c86fd8', w: '#a957b8', J: '#2e3038', j: '#24262c' } };
+function sitChar(ch) { ch.legL.rotation.x = ch.legR.rotation.x = -Math.PI / 2; }
+function bottle() { const L = []; for (let y = 0; y < 7; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) if (Math.abs(x) + Math.abs(z) < 2 || y < 6) L.push([x, y, z, y === 3 || y === 4 ? '#3f8fe0' : '#cfeeff']); L.push([0, 7, 0, '#1f5fb8'], [0, 8, 0, '#1f5fb8']);
+  return colorBlocks(L, 0.035, { roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.85 }); }
+
+/* ---- H0. En la banca del parque con Bebé ---- */
+SC.h0 = {
+  build() {
+    const s = newScene(0.6), c = cam(36);
+    s.add(new THREE.HemisphereLight('#ffe8c8', '#5a7a30', 0.95)); sun(s, '#ffe2b0', 2.4, V(5, 8, 6), 8);
+    ground(s, 8, 7);
+    const P = []; for (let x = -8; x <= 8; x++) for (let z = 1; z <= 2; z++) P.push([x, 0.02, z + 0.4, (x + z) % 2 ? '#b8a88a' : '#c9b99a', 1, 0.06, 1]);
+    const BN = []; for (let i = -6; i <= 6; i++) BN.push([i * 0.2, 0.5, 0, (i % 2) ? '#a0703f' : '#8b5a34', 0.19, 0.08, 0.7]);
+    for (let i = -6; i <= 6; i++) BN.push([i * 0.2, 0.95, -0.36, (i % 2) ? '#a0703f' : '#8b5a34', 0.19, 0.5, 0.06]);
+    [[-1.1, 0.28], [1.1, 0.28]].forEach(([x]) => { BN.push([x, 0.23, 0.25, '#2e2e33', 0.1, 0.46, 0.1], [x, 0.23, -0.25, '#2e2e33', 0.1, 0.46, 0.1], [x, 0.7, -0.34, '#2e2e33', 0.1, 0.5, 0.1]); });
+    for (let y = 0; y < 3.6; y += 0.4) BN.push([2.3, y + 0.2, -1.2, '#2e2e33', 0.16, 0.4, 0.16]); BN.push([2.3, 3.75, -1.2, '#fff3c4', 0.45, 0.35, 0.45]);
+    const r = rng(14); for (let i = 0; i < 16; i++) { const x = (r() - 0.5) * 9, z = -1.5 - r() * 3; BN.push([x, 0.12, z, '#3f9b32', 0.08, 0.24, 0.08], [x, 0.3, z, ['#ff5a7a', '#ffd23f', '#ffffff', '#c86fd8'][i % 4], 0.18, 0.14, 0.18]); }
+    s.add(colorBlocks(P, 1, { roughness: 0.9 })); s.add(colorBlocks(BN, 1, { roughness: 0.6 }));
+    this.boy = buildChar(BOY); this.boy.G.position.set(-0.4, -0.2, -0.02); s.add(this.boy.G); shadows(this.boy.G);
+    this.bear = buildBear(); this.bear.G.position.set(0.45, 0.54, 0.0); this.bear.G.rotation.y = -0.35; s.add(this.bear.G);
+    Object.assign(this, { s, c });
+  },
+  update(t) {
+    const bt = (a, b) => t > a && t < b, bearTalk = bt(0.8, 1.6) || bt(3.0, 5.0), boyTalk = bt(1.9, 2.7);
+    this.boy.pose({ headY: 0.45, headX: 0.15 + (boyTalk ? Math.sin(t * 16) * 0.05 : 0), smile: true, armR: 0.25, armRx: -0.5 }); sitChar(this.boy);
+    this.bear.head.rotation.set(-0.1 + (bearTalk ? Math.sin(t * 15) * 0.1 : 0), -0.5, bearTalk ? Math.sin(t * 7) * 0.06 : 0);
+    this.bear.G.position.y = 0.54 + (bearTalk ? Math.abs(Math.sin(t * 10)) * 0.03 : 0);
+    const a = Math.sin(t * 0.3) * 0.1; this.c.position.set(0.0 + Math.sin(a) * 3, 1.7, 6.6); this.c.lookAt(0.0, 1.05, 0);
+    this.bS = toScreen(V(0.45, 1.3, 0), this.c); this.dS = toScreen(V(-0.4, 1.85, 0), this.c);
+    bloom.strength = 0.2; return this.c;
+  },
+  bg(t) { const g = ctx.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#ffb36b'); g.addColorStop(1, '#ffe3b8'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,240,180,0.6)'; ctx.fillRect(120, 160, 120, 120); ctx.fillStyle = '#fff6c8'; ctx.fillRect(140, 180, 80, 80);
+    const r = rng(6); for (let i = 0; i < 4; i++) { const x = ((r() * W + t * 14) % (W + 300)) - 150; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(Math.round(x), Math.round(300 + r() * 200), (3 + Math.floor(r() * 3)) * 32, 32); } },
+  fg(t) {
+    nameTag('Bebé', this.bS[0], this.bS[1] + 160, ease((t - 0.2) / 0.4));
+    const o = (a, b) => (t - a) / 0.3 * (t < b ? 1 : Math.max(0, 1 - (t - b) / 0.25));
+    sayB('¡Papi!', this.bS[0], this.bS[1], o(0.8, 2.0));
+    sayB('Sí, hijo', this.dS[0], this.dS[1], o(1.9, 3.0));
+    sayB('¿Cómo se conocieron tú y mamá?', this.bS[0], this.bS[1], o(3.0, 6.6));
+  },
+};
+
+/* ---- H8. Corriendo por la calle hacia la Bahnhof ---- */
+SC.h8 = {
+  build() {
+    const s = newScene(0.6), c = cam(40);
+    s.add(new THREE.HemisphereLight('#d8ecff', '#606060', 0.9)); sun(s, '#fff1d6', 2.4, V(4, 10, 5), 14);
+    this.world = new THREE.Group(); s.add(this.world); const L = [], r = rng(21);
+    for (let z = -40; z <= 8; z++) { for (let x = -2; x <= 2; x++) L.push([x, -0.5, z, (x + z) % 2 ? '#5d5d64' : '#55555c']); for (const sx of [-3, 3]) L.push([sx, -0.4, z, '#a8a8a8']); }
+    for (let z = -40; z <= 8; z += 4) for (const sx of [-1, 1]) { const h = 3 + Math.floor(r() * 3), cl = ['#e8d8c0', '#f2c9a8', '#cfe0f0', '#f0e0a0', '#e0b8c8'][Math.floor(r() * 5)];
+      for (let y = 0; y < h; y++) for (let dz = 0; dz < 3; dz++) for (let dx = 0; dx < 2; dx++) L.push([sx * (4.5 + dx), y + 0.5, z + dz, (y > 0 && dz === 1 && dx === 0) ? '#7fb8e8' : cl]);
+      for (let dz = -0.5; dz < 3.5; dz++) L.push([sx * 5, h + 0.5, z + dz, '#b8463a', 3, 0.5, 1]); }
+    for (let z = -40; z <= 8; z += 3) L.push([0, -0.44, z, '#ffffff', 0.15, 0.02, 1.2]);
+    this.world.add(colorBlocks(L, 1, { roughness: 0.85 }));
+    this.boy = buildChar(BOY); this.boy.G.position.set(0, 0, 0); this.boy.G.rotation.y = 0; s.add(this.boy.G); shadows(this.boy.G);
+    Object.assign(this, { s, c });
+  },
+  update(t) {
+    this.world.position.z = -((t * 7) % 12);
+    this.boy.pose({ walk: t * 16, armLx: 0, armRx: 0, headX: -0.1, smile: t > 2.6, bob: Math.abs(Math.sin(t * 16)) * 0.12, baseY: 0 });
+    this.boy.armL.rotation.x *= 1.6; this.boy.armR.rotation.x *= 1.6; this.boy.legL.rotation.x *= 1.4; this.boy.legR.rotation.x *= 1.4; this.boy.G.rotation.x = 0.15;
+    const a = Math.sin(t * 0.8) * 0.3; this.c.position.set(1.4 + a, 2.0, 4.8); this.c.lookAt(0, 1.2, -0.5);
+    this.dS = toScreen(V(0, 2.3, 0), this.c); bloom.strength = 0.15; return this.c;
+  },
+  bg(t) { SC.h1.bg(t); },
+  fg(t) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 4; const r = rng(3); for (let i = 0; i < 12; i++) { const y = 200 + r() * 800, x = ((r() * W - t * 900) % W + W) % W; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 90, y); ctx.stroke(); }
+    chatB('estoy en la Bahnhof', 40, 90, false, (t - 0.2) / 0.3, 32);
+    sayB('¡Estoy cerca!', this.dS[0], this.dS[1] - 20, (t - 1.2) / 0.3);
+  },
+};
+
+/* ---- H9. La Bahnhof: penita, el agua y el abrazo ---- */
+SC.h9 = {
+  build() {
+    const s = newScene(0.6), c = cam(38);
+    s.add(new THREE.HemisphereLight('#d8ecff', '#606060', 0.9)); sun(s, '#fff1d6', 2.4, V(5, 9, 7), 9);
+    const L = [];
+    for (let x = -7; x <= 7; x++) for (let z = -3; z <= 5; z++) L.push([x, -0.5, z, (x + z) % 2 ? '#bdbdbd' : '#b0b0b0']);
+    for (let x = -7; x <= 7; x++) for (let y = 0; y < 5; y++) L.push([x, y + 0.5, -3, (y === 1 || y === 2) && x % 3 !== 0 ? '#8fc8ee' : ((x + y) % 2 ? '#e8dcc6' : '#ddd0b8')]);
+    for (let x = -7; x <= 7; x++) L.push([x, 5.25, -2.6, '#b8463a', 1, 0.5, 1.8]);
+    for (let x = -2; x <= 2; x++) for (let y = 0; y < 2; y++) L.push([x * 0.5 + 0.0, y * 0.9 + 0.45, -2.45, '#6b4a2c', 0.48, 0.9, 0.1]);
+    s.add(colorBlocks(L, 1, { roughness: 0.85 }));
+    const sc = document.createElement('canvas'); sc.width = 512; sc.height = 96; const x = sc.getContext('2d'); x.fillStyle = '#1f3f8a'; x.fillRect(0, 0, 512, 96); x.fillStyle = '#fff'; x.font = `900 64px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BAHNHOF', 256, 52);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.6), new THREE.MeshBasicMaterial({ map: ctex(sc, false) })); sign.position.set(0, 3.9, -2.44); s.add(sign);
+    const ck = document.createElement('canvas'); ck.width = ck.height = 128; this.ckx = ck.getContext('2d'); this.ckt = ctex(ck, false);
+    const clk = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshBasicMaterial({ map: this.ckt })); clk.position.set(2.6, 3.9, -2.43); s.add(clk);
+    this.girl = buildChar(GIRL); this.fr = buildChar(FRIEND); this.boy = buildChar(BOY); [this.girl, this.fr, this.boy].forEach(ch => { s.add(ch.G); shadows(ch.G); });
+    this.bot = bottle(); s.add(this.bot);
+    this.ped = new THREE.Group(); const PD = []; for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) for (let y = 0; y < 3; y++) PD.push([x, y, z, y === 2 ? '#ffd86b' : ((x + y + z) % 2 ? '#f2c14e' : '#e6ad2e')]);
+    this.ped.add(colorBlocks(PD, 0.12, { roughness: 0.25, metalness: 0.8 })); this.ped.visible = false; s.add(this.ped);
+    Object.assign(this, { s, c });
+  },
+  update(t) {
+    const x = this.ckx; x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill(); x.strokeStyle = '#111'; x.lineWidth = 8; x.stroke(); x.lineWidth = 6; x.beginPath(); x.moveTo(64, 64); x.lineTo(64 + Math.sin(t * 6) * 44, 64 - Math.cos(t * 6) * 44); x.stroke(); x.strokeStyle = '#d62839'; x.lineWidth = 3; x.beginPath(); x.moveTo(64, 64); x.lineTo(64 + Math.sin(t * 40) * 50, 64 - Math.cos(t * 40) * 50); x.stroke(); this.ckt.needsUpdate = true;
+    const run = ease(clamp(t / 1.4, 0, 1)), hugK = ease((t - 4.9) / 0.6), trophy = t > 6.6;
+    this.fr.G.position.set(-1.6, 0, -0.6); this.fr.G.rotation.y = 0.4; this.fr.pose({ smile: true, headY: 0.5, armL: t > 2.2 && t < 3.2 ? 2.5 + Math.sin(t * 12) * 0.3 : 0.1 });
+    this.girl.G.position.set(lerp(-0.6, -0.35, hugK), 0, 0.2); this.girl.G.rotation.y = lerp(0.6, 1.1, hugK);
+    this.boy.G.position.set(lerp(3.8, 0.75, run) - hugK * 0.25, 0, 0.3); this.boy.G.rotation.y = lerp(-1.3, -1.0, run) - hugK * 0.4;
+    const shy = t > 1.4 && t < 4.9;
+    this.boy.pose({ walk: run < 1 ? t * 16 : 0, bob: run < 1 ? Math.abs(Math.sin(t * 16)) * 0.1 : 0, baseY: 0, headX: shy ? 0.3 : 0, headY: shy ? Math.sin(t * 3) * 0.3 : 0, smile: true, armRx: t > 3.6 && t < 4.6 ? -1.3 : hugK > 0 ? -1.4 * hugK : 0, armLx: hugK > 0 ? -1.4 * hugK : 0, armL: hugK * 0.4, armR: hugK * 0.4 });
+    this.girl.pose({ headX: shy ? 0.35 : 0, headY: shy ? -Math.sin(t * 3) * 0.3 : 0, smile: true, armL: !shy && t < 1.4 ? 0.2 : hugK * 0.4, armR: hugK * 0.4, armLx: t > 4.2 && t < 4.9 ? -1.2 : -1.4 * hugK, armRx: -1.4 * hugK });
+    const give = clamp((t - 4.0) / 0.5, 0, 1);
+    this.bot.visible = t > 3.5 && !trophy || trophy; const bp = this.boy.G.position, gp = this.girl.G.position;
+    if (!trophy) { this.bot.position.set(lerp(bp.x - 0.35, gp.x + 0.35, give), 1.0 + Math.sin(give * Math.PI) * 0.15, 0.55); this.bot.rotation.set(0, 0, 0); this.bot.scale.setScalar(1); }
+    this.ped.visible = trophy;
+    if (trophy) { [this.girl, this.boy, this.fr].forEach(ch => ch.G.visible = false); const k = easeOutBack((t - 6.6) / 0.6); this.ped.position.set(0, 0, 0.6); this.ped.scale.setScalar(Math.max(0.001, k)); this.bot.position.set(0, 0.36 * k + 0.05, 0.6); this.bot.scale.setScalar(Math.max(0.001, 2.4 * k)); this.bot.rotation.y = t * 1.5; }
+    else [this.girl, this.boy, this.fr].forEach(ch => ch.G.visible = true);
+    const a = Math.sin(t * 0.3) * 0.1; this.c.position.set(0.2 + Math.sin(a) * 5, trophy ? 1.5 : 2.6, trophy ? 4.2 : 9.4); this.c.lookAt(0.1, trophy ? 0.75 : 1.7, 0.2);
+    this.gS = toScreen(V(gp.x, 2.2, gp.z), this.c); this.bS = toScreen(V(bp.x, 2.2, bp.z), this.c); this.tS = toScreen(V(0, 1.15, 0.6), this.c); this.hS = toScreen(V(0.2, 2.6, 0.25), this.c);
+    bloom.strength = trophy ? 0.4 : 0.15; return this.c;
+  },
+  bg(t) { SC.h1.bg(t); },
+  fg(t) {
+    const shy = t > 1.4 && t < 4.9, o = (a, b) => (t - a) / 0.3 * (t < b ? 1 : Math.max(0, 1 - (t - b) / 0.25));
+    if (t < 6.6) {
+      sayB('¿Dónde estás?', this.bS[0], this.bS[1], o(0.3, 1.5));
+      sayB('hola…', this.bS[0], this.bS[1], o(2.3, 3.3), true, 30); sayB('hola…', this.gS[0], this.gS[1], o(2.6, 3.6), true, 30);
+      if (shy) [this.gS, this.bS].forEach(([x, y]) => { ctx.fillStyle = 'rgba(255,90,120,0.55)'; ctx.fillRect(x - 30, y + 70, 16, 8); ctx.fillRect(x + 14, y + 70, 16, 8); });
+      if (t > 4.9) { const [x, y] = this.hS, k = easeOutBack((t - 4.9) / 0.4); pixHeart(ctx, x - 28 * k, y - 40 + Math.sin(t * 4) * 6, Math.max(1, Math.round(8 * k))); }
+    } else {
+      const [x, y] = this.tS; for (let i = 0; i < 12; i++) { const an = i / 12 * 6.28 + t; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 5 + i); sparkle(ctx, x + Math.cos(an) * 190, y + Math.sin(an) * 150, 12, i % 2 ? '#ffe08a' : '#ffffff'); } ctx.globalAlpha = 1;
+      nameTag('el agua del primer encuentro', x, y + 230, ease((t - 7.0) / 0.4));
+    }
+  },
+};
+
+/* ---- H10. Volví de México y me quedé dormido un día entero ---- */
+SC.h10 = Object.create(SC.dream);
+Object.assign(SC.h10, {
+  build() { SC.dream.build.call(this); this.cloud.visible = false; this.bubbles.forEach(([m]) => m.visible = false); this.ph = phoneMesh(1.3); this.ph.position.set(-1.9, 1.15, 0.2); this.ph.rotation.x = -Math.PI / 2; this.s.add(this.ph); },
+  update(t) {
+    const cam = SC.dream.update.call(this, t); this.cloud.visible = false; this.bubbles.forEach(([m]) => m.visible = false); this.ck = 0;
+    const awake = t > 3.0; if (awake && this.boy.sleep) { this.boy.sleep = false; this.boy.setSmile(false); } if (!awake && !this.boy.sleep) this.boy.setSleep();
+    this.ph.position.y = 1.15 + (t > 2.2 && t < 3.0 ? Math.abs(Math.sin(t * 40)) * 0.03 : 0);
+    this.pS = toScreen(V(-1.9, 1.3, 0.2), this.c); return cam;
+  },
+  fg(t) {
+    const [hx, hy] = this.headScreen;
+    if (t < 3.0) for (let i = 0; i < 3; i++) { const lt = (t + i * 0.7) % 2.1; ctx.globalAlpha = Math.sin(lt / 2.1 * Math.PI); pix(ctx, hx + 30 + lt * 50 + Math.sin(lt * 4) * 10, hy - 40 - lt * 120, 5, ['ZZZZ', '..Z.', '.Z..', 'ZZZZ'], { Z: '#ffffff' }); } ctx.globalAlpha = 1;
+    if (t < 2.4) { const cx = 560, cy = 220, k = easeOutBack(t / 0.4); ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#333'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(0, 0, 80, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineCap = 'round';
+      ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(t * 25) * 60, -Math.cos(t * 25) * 60); ctx.stroke(); ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(t * 2.6) * 40, -Math.cos(t * 2.6) * 40); ctx.stroke();
+      ctx.font = `900 34px ${FONT}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(40,0,30,0.8)'; const tx = `${Math.min(24, Math.floor(t * 11))} horas…`; ctx.strokeText(tx, 0, 130); ctx.fillText(tx, 0, 130); ctx.restore(); }
+    if (t > 2.2 && t < 3.0) { const [x, y] = this.pS; ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 5; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x, y, 30 + i * 18 + ((t * 60) % 18), -2.4, -0.7); ctx.stroke(); } }
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; if (t > 2.3) ctx.fillRect(0, 0, W, 520 * clamp((t - 2.3) / 0.3, 0, 1));
+    chatB('Diego', 40, 60, false, (t - 2.4) / 0.3, 34);
+    chatB('me dormí todo el día', 680, 170, true, (t - 3.6) / 0.3, 30);
+    chatB('¿qué día es hoy?', 680, 260, true, (t - 4.4) / 0.3, 30);
+    if (t > 5.4) { const a = ease((t - 5.4) / 0.4); ctx.save(); ctx.globalAlpha = a; ctx.font = `900 40px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(40,0,30,0.85)'; ctx.fillStyle = '#ffe08a';
+      ['¡Era el primer día', 'de clases!'].forEach((l, i) => { ctx.strokeText(l, W / 2, 400 + i * 50); ctx.fillText(l, W / 2, 400 + i * 50); }); ctx.restore(); }
+  },
+});
+
+const SEGH2 = [
+  [0, 7, SC.h0, speed(0, 1), null],
+  ...SEGH.slice(0, 2).map(([a, b, sc, f, ly]) => [a + 7, b + 7, sc, speed(a + 7, 1), ly]),
+  [19, 22.5, SC.h8, speed(19, 1), ['Antes de irme a México', 'nos vimos por primera vez…']],
+  [22.5, 26.5, SC.h9, speed(22.5, 1), ['Corrí hasta la Bahnhof…', 'y nos dio penita a los dos']],
+  [26.5, 29, SC.h9, speed(22.5, 1), ['Le compré un agua…', 'y nos abrazamos']],
+  [29, 31.5, SC.h9, speed(22.5, 1), ['¡Ella guardó esa agua', 'como un trofeo!']],
+  ...SEGH.slice(2, 7).map(([a, b, sc, f, ly]) => [a + 19.5, b + 19.5, sc, t => f(t - 19.5), ly]),
+  [59, 62.3, SC.h10, speed(59, 1), ['Cuando volví de México', 'me quedé dormido…', '¡un día entero!']],
+  [62.3, 66, SC.h10, speed(59, 1), null],
+  [66, 70.5, SC.h7, speed(66, 1), null],
+];
+
+const TL = VHIST ? SEGH2 : VSONG ? SEGSONG : VFULL2 ? SEGFULL2 : VFULL ? SEGFULL : V16 ? SEG16 : SEG3, DURX = VHIST ? 70.5 : VSONG ? DSONG : VFULL2 ? DUR3 + SHIFT + OFF : VFULL ? DUR3 + SHIFT : V16 ? 16.02 : DUR3;
 const KARAOKE = VSONG || VFULL2 || VFULL || V16;
 
 function render3(t) {
