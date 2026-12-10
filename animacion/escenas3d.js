@@ -1196,7 +1196,7 @@ const SEGH = [
   [12, 16.2, SC.h3, speed(12, 1), ['Me fui a México', 'a ver a mi familia…', 'y la dejé solita en Suiza']],
   [16.2, 22, SC.h3, speed(12, 1), ['Pero la conversación', 'no se murió…', '¡parecíamos inseparables!']],
   [22, 28, SC.h4, speed(22, 1), ['Y la enamoré', 'con una ovejita', 'de Instagram']],
-  [28, 33.5, SC.h5, speed(28, 1), ['Y tuvimos un hijito', 'en Instagram:', 'la ranita Platanito']],
+  [28, 33.5, SC.h5, speed(28, 1), ['Nuestro primer hijo', 'fue una ranita']],
   [33.5, 39.5, SC.h6, speed(33.5, 1), ['Nos hacíamos dibujitos…', 'maravillosa, chistosa,', 'creativa… y un poco enojona']],
   [39.5, 44, SC.h7, speed(39.5, 1), null],
 ];
@@ -1232,6 +1232,8 @@ function buildBear() {
   R.head.add(colorBlocks(hd, b, { roughness: 0.95 }));
   shadows(G); return R;
 }
+function cityNightBg(t) { const g = ctx.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, '#0a1238'); g.addColorStop(1, '#2a3a78'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const r = rng(77); ctx.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.3 + i)); ctx.fillRect(Math.floor(r() * W), Math.floor(r() * 560), 3, 3); } ctx.globalAlpha = 1; ctx.fillStyle = '#eef2ff'; ctx.fillRect(120, 120, 70, 70); ctx.fillStyle = '#c9d2f0'; ctx.fillRect(134, 134, 16, 16); }
 const FRIEND = { ...GIRL, pal: { ...GIRL.pal, Y: '#3a2418', y: '#2a1a10', W: '#c86fd8', w: '#a957b8', J: '#2e3038', j: '#24262c' } };
 function sitChar(ch) { ch.legL.rotation.x = ch.legR.rotation.x = -Math.PI / 2; }
 function bottle() { const L = []; for (let y = 0; y < 7; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) if (Math.abs(x) + Math.abs(z) < 2 || y < 6) L.push([x, y, z, y === 3 || y === 4 ? '#3f8fe0' : '#cfeeff']); L.push([0, 7, 0, '#1f5fb8'], [0, 8, 0, '#1f5fb8']);
@@ -1278,9 +1280,11 @@ SC.h0 = {
 /* ---- H8. Corriendo por la calle hacia la Bahnhof ---- */
 SC.h8 = {
   build() {
-    const s = newScene(0.6), c = cam(40);
-    s.add(new THREE.HemisphereLight('#d8ecff', '#606060', 0.9)); sun(s, '#fff1d6', 2.4, V(4, 10, 5), 14);
+    const N = this.night !== false, s = newScene(N ? 0.25 : 0.6), c = cam(40);
+    s.add(new THREE.HemisphereLight(N ? '#6a7ab8' : '#d8ecff', '#303040', N ? 0.6 : 0.9)); sun(s, N ? '#9fb4ff' : '#fff1d6', N ? 0.8 : 2.4, V(4, 10, 5), 14);
     this.world = new THREE.Group(); s.add(this.world); const L = [], r = rng(21);
+    if (N) { for (let z = -40; z <= 8; z += 6) for (const sx of [-1, 1]) { for (let y = 0; y < 3; y++) L.push([sx * 3.2, y + 0.5, z, '#2e2e33', 0.15, 1, 0.15]); L.push([sx * 3.2, 3.3, z, '#ffe6a8', 0.4, 0.3, 0.4]); }
+      this.lamps = [0, 1, 2].map(i => { const l = new THREE.PointLight('#ffcf80', 6, 7, 1.5); s.add(l); return l; }); }
     for (let z = -40; z <= 8; z++) { for (let x = -2; x <= 2; x++) L.push([x, -0.5, z, (x + z) % 2 ? '#5d5d64' : '#55555c']); for (const sx of [-3, 3]) L.push([sx, -0.4, z, '#a8a8a8']); }
     for (let z = -40; z <= 8; z += 4) for (const sx of [-1, 1]) { const h = 3 + Math.floor(r() * 3), cl = ['#e8d8c0', '#f2c9a8', '#cfe0f0', '#f0e0a0', '#e0b8c8'][Math.floor(r() * 5)];
       for (let y = 0; y < h; y++) for (let dz = 0; dz < 3; dz++) for (let dx = 0; dx < 2; dx++) L.push([sx * (4.5 + dx), y + 0.5, z + dz, (y > 0 && dz === 1 && dx === 0) ? '#7fb8e8' : cl]);
@@ -1291,13 +1295,13 @@ SC.h8 = {
     Object.assign(this, { s, c });
   },
   update(t) {
-    this.world.position.z = -((t * 7) % 12);
+    this.world.position.z = -((t * 7) % 12); if (this.lamps) this.lamps.forEach((l, i) => l.position.set(i % 2 ? 3 : -3, 3.0, ((-i * 6 - (t * 7) % 12 + 6) % 18) + 2));
     this.boy.pose({ walk: t * 16, armLx: 0, armRx: 0, headX: -0.1, smile: t > 2.6, bob: Math.abs(Math.sin(t * 16)) * 0.12, baseY: 0 });
     this.boy.armL.rotation.x *= 1.6; this.boy.armR.rotation.x *= 1.6; this.boy.legL.rotation.x *= 1.4; this.boy.legR.rotation.x *= 1.4; this.boy.G.rotation.x = 0.15;
     const a = Math.sin(t * 0.8) * 0.3; this.c.position.set(1.4 + a, 2.0, 4.8); this.c.lookAt(0, 1.2, -0.5);
     this.dS = toScreen(V(0, 2.3, 0), this.c); bloom.strength = 0.15; return this.c;
   },
-  bg(t) { SC.h1.bg(t); },
+  bg(t) { cityNightBg(t); },
   fg(t) {
     ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 4; const r = rng(3); for (let i = 0; i < 12; i++) { const y = 200 + r() * 800, x = ((r() * W - t * 900) % W + W) % W; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 90, y); ctx.stroke(); }
     chatB('estoy en la Bahnhof', 40, 90, false, (t - 0.2) / 0.3, 32);
@@ -1308,11 +1312,12 @@ SC.h8 = {
 /* ---- H9. La Bahnhof: penita, el agua y el abrazo ---- */
 SC.h9 = {
   build() {
-    const s = newScene(0.6), c = cam(38);
-    s.add(new THREE.HemisphereLight('#d8ecff', '#606060', 0.9)); sun(s, '#fff1d6', 2.4, V(5, 9, 7), 9);
+    const s = newScene(0.25), c = cam(38);
+    s.add(new THREE.HemisphereLight('#5a6aa8', '#202030', 0.4)); sun(s, '#9fb4ff', 0.45, V(5, 9, 7), 9);
+    [[-3, 2.2], [3, 2.2], [0, 3.2]].forEach(([x, y]) => { const l = new THREE.PointLight('#ffcf80', 3, 6, 1.8); l.position.set(x, y, 0.5); s.add(l); });
     const L = [];
     for (let x = -7; x <= 7; x++) for (let z = -3; z <= 5; z++) L.push([x, -0.5, z, (x + z) % 2 ? '#bdbdbd' : '#b0b0b0']);
-    for (let x = -7; x <= 7; x++) for (let y = 0; y < 5; y++) L.push([x, y + 0.5, -3, (y === 1 || y === 2) && x % 3 !== 0 ? '#8fc8ee' : ((x + y) % 2 ? '#e8dcc6' : '#ddd0b8')]);
+    for (let x = -7; x <= 7; x++) for (let y = 0; y < 5; y++) L.push([x, y + 0.5, -3, (y === 1 || y === 2) && x % 3 !== 0 ? '#ffd27a' : ((x + y) % 2 ? '#8a8478' : '#7e786c')]);
     for (let x = -7; x <= 7; x++) L.push([x, 5.25, -2.6, '#b8463a', 1, 0.5, 1.8]);
     for (let x = -2; x <= 2; x++) for (let y = 0; y < 2; y++) L.push([x * 0.5 + 0.0, y * 0.9 + 0.45, -2.45, '#6b4a2c', 0.48, 0.9, 0.1]);
     s.add(colorBlocks(L, 1, { roughness: 0.85 }));
@@ -1345,7 +1350,7 @@ SC.h9 = {
     this.gS = toScreen(V(gp.x, 2.2, gp.z), this.c); this.bS = toScreen(V(bp.x, 2.2, bp.z), this.c); this.tS = toScreen(V(0, 1.15, 0.6), this.c); this.hS = toScreen(V(0.2, 2.6, 0.25), this.c);
     bloom.strength = trophy ? 0.4 : 0.15; return this.c;
   },
-  bg(t) { SC.h1.bg(t); },
+  bg(t) { cityNightBg(t); },
   fg(t) {
     const shy = t > 1.4 && t < 4.9, o = (a, b) => (t - a) / 0.3 * (t < b ? 1 : Math.max(0, 1 - (t - b) / 0.25));
     if (t < 6.6) {
@@ -1418,7 +1423,7 @@ function nbHeart(x, y, s) { const rows = ['.RR.RR.', 'RRRRRRR', 'RRRRRRR', '.RRR
   rows.forEach((r, j) => pix(ctx, x, y + j * s, s, [r], { R: cols[j] })); }
 
 /* ---- H11. Seguimos hablando mientras íbamos al colegio ---- */
-SC.h11 = Object.create(SC.h8);
+SC.h11 = Object.create(SC.h8); SC.h11.night = false;
 Object.assign(SC.h11, {
   build() { SC.h8.build.call(this); this.ph = giveHand(this.boy, phoneMesh()); this.ph.visible = true; },
   update(t) {
@@ -1442,11 +1447,13 @@ SC.h12 = {
   build() {
     const s = newScene(0.5), c = cam(40);
     s.add(new THREE.HemisphereLight('#dfeeff', '#7080a0', 0.8)); sun(s, '#fff1e0', 1.5, V(6, 12, 8), 12);
-    this.hgt = x => Math.max(0, Math.floor((2.9 - x) * 1.05));
-    const L = []; for (let x = -7; x <= 7; x++) { const h = this.hgt(x); for (let z = -3; z <= 0; z++) for (let y = -1; y <= h; y++) L.push([x, y - 0.5, z, y === h ? ((x + z) % 2 ? '#ffffff' : '#eef4ff') : ((x + y + z) % 3 ? '#8a94a8' : '#7a8498')]); }
-    for (let x = -7; x <= 7; x++) for (let z = 1; z <= 3; z++) L.push([x, -0.5, z, (x + z) % 2 ? '#f4f8ff' : '#e6eefc']);
+    this.hgt = x => Math.max(0, Math.floor((3.0 - x) * 2)) * 0.25;
+    const L = []; for (let xi = -16; xi <= 16; xi++) { const x = xi * 0.5, h = this.hgt(x); for (let zi = -6; zi <= 2; zi++) { const z = zi * 0.5, street = zi >= 0 && zi <= 1;
+      L.push([x, (h - 0.5) / 2, z, street ? ((xi % 4 === 0 && zi === 0) ? '#dddddd' : '#5d5d64') : ((xi + zi) % 2 ? '#ffffff' : '#eef4ff'), 0.5, h + 0.5, 0.5]); } }
+    for (let xi = -14; xi <= 14; xi += 5) { const x = xi * 0.5, h = this.hgt(x); for (let y = 0; y < 5; y++) L.push([x, h + y * 0.4 + 0.2, 1.3, '#2e2e33', 0.1, 0.4, 0.1]); L.push([x, h + 2.1, 1.3, '#ffe6a8', 0.3, 0.2, 0.3]); }
+    for (let xi = -12; xi <= 12; xi += 6) { const x = xi * 0.5 + 1, h = this.hgt(x); L.push([x, h + 0.6, -2.2, ['#f2c9a8', '#cfe0f0', '#f0e0a0'][Math.abs(xi) % 3], 1.4, 1.2, 1.2], [x, h + 1.35, -2.2, '#b8463a', 1.6, 0.3, 1.4], [x, h + 1.6, -2.2, '#ffffff', 1.2, 0.2, 1.2]); }
     s.add(colorBlocks(L, 1, { roughness: 0.9 }));
-    const hx = -3.4, hy = this.hgt(hx) + 0.5, HS = [];
+    const hx = -3.4, hy = this.hgt(hx), HS = [];
     for (let x = -1; x <= 1; x++) for (let y = 0; y < 2; y++) HS.push([hx + x * 0.6, hy + y * 0.6 + 0.3, -1.2, (x === 0 && y === 0) ? '#6b4a2c' : (x !== 0 && y === 1 ? '#ffd86b' : '#ffc6d6'), 0.6, 0.6, 1.4]);
     for (let k = 0; k < 3; k++) HS.push([hx, hy + 1.35 + k * 0.25, -1.2, k === 2 ? '#ffffff' : '#b8463a', 2.2 - k * 0.6, 0.25, 1.8]);
     s.add(colorBlocks(HS, 1, { roughness: 0.7 }));
@@ -1455,11 +1462,11 @@ SC.h12 = {
     Object.assign(this, { s, c });
   },
   update(t) {
-    const k = clamp(t / 5.6, 0, 1), x = lerp(3.0, -2.2, k), y = Math.max(this.hgt(x + 0.45), this.hgt(x - 0.25)) + 0.5;
-    this.boy.G.position.set(x, y, 0); this.boy.G.rotation.y = -Math.PI / 2 + 0.45;
+    const k = clamp(t / 5.6, 0, 1), x = lerp(3.4, -2.4, k), y = Math.max(this.hgt(x + 0.2), this.hgt(x - 0.15));
+    this.boy.G.position.set(x, y, 0.5); this.boy.G.rotation.y = -Math.PI / 2 + 0.45;
     this.boy.pose({ walk: t * 8, smile: t > 5.2, headX: -0.1 });
-    this.c.position.set(-0.6, 5.2, 17); this.c.lookAt(-0.6, 3.7, 0);
-    this.hS = toScreen(this.house, this.c); this.bS = toScreen(V(x, y + 1.7, 0), this.c); bloom.strength = 0.1; this.thr = 0.97; return this.c;
+    this.c.position.set(-0.4, 3.6, 13); this.c.lookAt(-0.4, 2.3, 0);
+    this.hS = toScreen(this.house, this.c); this.bS = toScreen(V(x, y + 1.7, 0.5), this.c); bloom.strength = 0.1; this.thr = 0.97; return this.c;
   },
   bg(t) { const g = ctx.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, '#7fb0ee'); g.addColorStop(1, '#dcebff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const r = rng(17); ctx.fillStyle = '#b8c8e0'; ctx.beginPath(); ctx.moveTo(0, 900); let x = 0, y = 520; while (x < W) { ctx.lineTo(x, y); x += 48; ctx.lineTo(x, y); y = clamp(y + (r() < 0.5 ? -48 : 48), 380, 700); } ctx.lineTo(W, 900); ctx.fill(); },
@@ -1614,7 +1621,7 @@ SC.h16 = {
 const SEGH3 = [
   [66, 71.5, SC.h11, speed(66, 1), ['Ella me despertó y todo siguió…', 'seguimos hablando', 'mientras íbamos al colegio']],
   [71.5, 74.2, SC.h12, speed(71.5, 1), ['Hasta que un día', 'decidimos vernos…']],
-  [74.2, 77.5, SC.h12, speed(71.5, 1), ['No sabía que vivía', 'en una montaña…', '¡ahora la subo cada día!']],
+  [74.2, 77.5, SC.h12, speed(71.5, 1), ['No sabía que vivía', 'en un cerro…', '¡ahora lo subo cada día!']],
   [77.5, 83, SC.h13, speed(77.5, 1), ['Nuestra primera cita…', '¡nos atacaron con', 'bolas de nieve!']],
   [83, 88, SC.h14, speed(83, 1), ['Estaba nevando…', 'nos escondimos', 'debajo de un edificio']],
   [88, 93, SC.h14, speed(83, 1), ['Se acurrucó en mi pecho', 'y yo la abracé…', 'su recuerdo favorito']],
@@ -1625,8 +1632,196 @@ const SEGH3 = [
   [112, 116.5, SC.h7, speed(112, 1), null],
 ];
 
-const SEGHF = [...SEGH2.slice(0, -1), ...SEGH3];
-const TL = VHIST ? SEGHF : VSONG ? SEGSONG : VFULL2 ? SEGFULL2 : VFULL ? SEGFULL : V16 ? SEG16 : SEG3, DURX = VHIST ? 116.5 : VSONG ? DSONG : VFULL2 ? DUR3 + SHIFT + OFF : VFULL ? DUR3 + SHIFT : V16 ? 16.02 : DUR3;
+/* ---- historia, parte 4: primer beso, días malos y recuerdos hermosos ---- */
+const SKIN_B = Array(12).fill('SSSS').map((r, i) => i > 9 ? 'ssss' : r);
+const BOY_SWIM = { ...BOY, isBoy: true, torso: Array.from({ length: 12 }, (_, i) => i === 6 ? 'SSSssSSS' : 'SSSSSSSS'), arm: SKIN_B, leg: ['KKKK', 'KKKK', 'KKKK', 'KKKK', 'KKKK', 'SSSS', 'SSSS', 'SSSS', 'SSSS', 'SSSS', 'ssss', 'ssss'] };
+const GIRL_SWIM = { ...GIRL, pal: { ...GIRL.pal, K: '#151515' }, torso: ['SSSSSSSS', 'SSSSSSSS', 'SKKSSKKS', 'SKKKKKKS', 'SSSSSSSS', 'SSSSSSSS', 'SSSSSSSS', 'SSSSSSSS', 'SSSSSSSS', 'SSSSSSSS', 'KKKKKKKK', 'KKKKKKKK'], arm: SKIN_B.map(r => r.replace(/S/g, 'S')), leg: ['KKKK', 'SSSS', 'SSSS', 'SSSS', 'SSSS', 'SSSS', 'SSSS', 'SSSS', 'SSSS', 'SSSS', 'ssss', 'ssss'] };
+function crown(ch) { const L = []; for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2, x = Math.cos(an) * 5.2, z = Math.sin(an) * 5.2; [[0, 0, '#f2c14e'], [1, 0, '#fff'], [-1, 0, '#fff'], [0, 1, '#fff'], [0, -1, '#fff']].forEach(([dx, dz, c]) => L.push([(x + dx * Math.cos(an + 1.57)) / 1.7, 8.7 / 1.7, (z + dz) / 1.7, c])); }
+  const m = colorBlocks(L, P * 1.7, { roughness: 0.5, emissive: '#ffffff', emissiveIntensity: 0.1 }); ch.head.add(m); return m; }
+function chicken() { const L = vox(6, 5, 5, (x, y) => y < -3 ? '#e8e8ee' : '#ffffff').map(p => [p[0], p[1] + 6, p[2], p[3]]);
+  vox(3.5, 3.5, 3.5, () => '#ffffff').forEach(p => L.push([p[0], p[1] + 12, p[2] + 3, p[3]]));
+  [[0, 16.5, 3], [0, 17.5, 3], [0, 16.5, 2], [0, 17.5, 4], [0, 18.3, 3]].forEach(p => L.push([...p, '#e8202e']));
+  for (let z = 7; z <= 8; z++) L.push([0, 12, z, '#ffb020'], [-0.5, 12, z, '#ffb020'], [0.5, 12, z, '#ffb020']); L.push([0, 10.8, 7, '#e8202e'], [0, 10, 7, '#e8202e']);
+  L.push([-2, 13, 6.2, '#111'], [2, 13, 6.2, '#111']);
+  for (const sx of [-2, 2]) for (let y = 0; y < 2; y++) L.push([sx, y - 0.5, 1, '#ffb020']);
+  for (const sx of [-6.5, 6.5]) for (let y = 3; y < 8; y++) for (let z = -3; z < 3; z++) L.push([sx, y, z, '#f0f0f4']);
+  const G = new THREE.Group(); const m = colorBlocks(L, 0.075, { roughness: 0.7 }); m.position.y = 0.04; G.add(m); shadows(G); return G; }
+
+/* ---- H18. Primer beso: la sala de cristal en la Bahnhof ---- */
+SC.h18 = {
+  build() {
+    const s = newScene(0.6), c = cam(38);
+    s.add(new THREE.HemisphereLight('#ffd9b8', '#606070', 0.85)); sun(s, '#ffc890', 2.0, V(-5, 7, 6), 9);
+    const L = []; for (let x = -7; x <= 7; x++) for (let z = -4; z <= 4; z++) L.push([x, -0.5, z, (x + z) % 2 ? '#bdbdbd' : '#b0b0b0']);
+    [[-1.8, -0.9], [1.8, -0.9], [-1.8, 1.2], [1.8, 1.2]].forEach(([x, z]) => L.push([x, 1.3, z, '#3a3a44', 0.1, 2.6, 0.1]));
+    L.push([0, 2.65, 0.15, '#3a3a44', 3.8, 0.12, 2.3]);
+    for (let i = -6; i <= 6; i++) L.push([i * 0.22, 0.48, -0.45, (i % 2) ? '#a0703f' : '#8b5a34', 0.2, 0.08, 0.6]); [-1.2, 1.2].forEach(x => L.push([x, 0.22, -0.45, '#2e2e33', 0.1, 0.44, 0.5]));
+    for (let x = -7; x <= 7; x++) for (let y = 0; y < 4; y++) L.push([x, y + 0.5, -4, (y === 1 || y === 2) && x % 3 !== 0 ? '#ffd89a' : ((x + y) % 2 ? '#e8dcc6' : '#ddd0b8')]);
+    s.add(colorBlocks(L, 1, { roughness: 0.6, metalness: 0.1 }));
+    const gm = phys({ color: '#d8f2ff', roughness: 0.03, transparent: true, opacity: 0.16, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+    [[0, 1.3, -0.9, 3.6, 2.6, 0], [-1.8, 1.3, 0.15, 2.1, 2.6, Math.PI / 2], [1.8, 1.3, 0.15, 2.1, 2.6, Math.PI / 2]].forEach(([x, y, z, w, h, ry]) => { const g = new THREE.Mesh(new THREE.PlaneGeometry(w, h), gm); g.position.set(x, y, z); g.rotation.y = ry; s.add(g); });
+    const sc = document.createElement('canvas'); sc.width = 512; sc.height = 96; const x = sc.getContext('2d'); x.fillStyle = '#1f3f8a'; x.fillRect(0, 0, 512, 96); x.fillStyle = '#fff'; x.font = `900 64px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BAHNHOF', 256, 52);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.56), new THREE.MeshBasicMaterial({ map: ctex(sc, false) })); sign.position.set(0, 4.0, -3.45); s.add(sign);
+    this.boy = buildChar(BOY); this.girl = buildChar(GIRL); [this.boy, this.girl].forEach(ch => { s.add(ch.G); shadows(ch.G); });
+    Object.assign(this, { s, c });
+  },
+  update(t) {
+    const turn = ease((t - 4.0) / 0.5), lean = ease((t - 7.2) / 0.5);
+    this.girl.G.position.set(-0.42 + lean * 0.08, -0.22, -0.5); this.boy.G.position.set(0.42 - lean * 0.08, -0.22, -0.5);
+    this.girl.G.rotation.y = turn * 0.75; this.boy.G.rotation.y = -turn * 0.75;
+    const grab = t > 4.5 && t < 7.2, cross = ease((t - 5.3) / 0.4) * (1 - ease((t - 6.3) / 0.3)), open = ease((t - 6.3) / 0.4) * (1 - ease((t - 7.1) / 0.3));
+    this.boy.pose({ armLx: grab ? -1.2 : 0, armRx: grab ? -1.2 : 0, armL: grab ? 0.25 : 0, armR: grab ? 0.25 : 0, headX: lean * 0.15, headY: -lean * 0.1, smile: true });
+    this.girl.pose({ armLx: grab ? -1.15 : 0, armRx: grab ? -1.15 : 0, armL: grab ? -0.9 * cross + 1.1 * open : 0, armR: grab ? -0.9 * cross + 1.1 * open : 0, headX: lean * 0.15, headY: lean * 0.1, smile: true });
+    sitChar(this.boy); sitChar(this.girl);
+    const z = lerp(8.5, 5.6, ease(t / 7.5)); this.c.position.set(Math.sin(t * 0.2) * 0.6, 1.7, z); this.c.lookAt(0, 1.0, -0.4);
+    this.gS = toScreen(V(-0.42, 1.6, -0.5), this.c); this.bS = toScreen(V(0.42, 1.6, -0.5), this.c); this.kS = toScreen(V(0, 1.6, -0.5), this.c);
+    bloom.strength = 0.25; return this.c;
+  },
+  bg(t) { const g = ctx.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, '#ff9e7a'); g.addColorStop(1, '#ffd9b0'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); },
+  fg(t) {
+    const o = (a, b) => (t - a) / 0.3 * (t < b ? 1 : Math.max(0, 1 - (t - b) / 0.25));
+    sayB('Te enseño un truco de jiu-jitsu', this.bS[0], this.bS[1], o(3.0, 5.0), true, 30);
+    if (t > 5.3 && t < 7.1) { ctx.save(); ctx.font = `900 44px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 9; ctx.strokeStyle = '#1f3f8a'; ctx.fillStyle = '#fff'; const w = t < 6.3 ? '¡cruzo!' : '¡abro!'; ctx.strokeText(w, W / 2, 230); ctx.fillText(w, W / 2, 230); ctx.restore(); }
+    if (t > 7.6) { const [x, y] = this.kS, k = easeOutBack((t - 7.6) / 0.4); pixHeart(ctx, x - 35 * k, y - 110 + Math.sin(t * 4) * 6, Math.max(1, Math.round(10 * k)));
+      const r = rng(5); for (let i = 0; i < 14; i++) { const an = r() * 6.28, d = ((t - 7.6) * 0.8 + r()) % 1.4; ctx.globalAlpha = Math.max(0, 1 - d / 1.4); pixHeart(ctx, x + Math.cos(an) * d * 260, y - 40 + Math.sin(an) * d * 200, 3 + Math.floor(r() * 3), r() < .5 ? '#ff3b6b' : '#ff8fbf'); } ctx.globalAlpha = 1; }
+    const fl = 1 - Math.abs(t - 7.6) / 0.2; if (fl > 0) { ctx.globalAlpha = fl * 0.7; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+    if (t > 8.8) { const k = easeOutBack((t - 8.8) / 0.4); ctx.save(); ctx.translate(W / 2, 240); ctx.scale(k * 0.9, k * 0.9);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-150, -55, 300, 110); ctx.fillStyle = '#e8202e'; ctx.fillRect(-150, -55, 300, 34);
+      ctx.fillStyle = '#fff'; ctx.font = `800 22px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ENERO', 0, -38); ctx.fillStyle = '#222'; ctx.font = `900 46px ${FONT}`; ctx.fillText('10', 0, 20); ctx.restore(); }
+  },
+};
+
+/* ---- H19. Días malos… pero siempre hubo amor ---- */
+SC.h19 = {
+  build() { const s = newScene(0.5), c = cam(38); this.hemi = new THREE.HemisphereLight('#bfe6ff', '#6a8a40', 0.5); s.add(this.hemi); this.sl = sun(s, '#fff1d6', 1.0, V(5, 10, 7), 10); ground(s, 8, 7);
+    this.boy = buildChar(BOY); this.girl = buildChar(GIRL); [this.boy, this.girl].forEach(ch => { s.add(ch.G); shadows(ch.G); }); Object.assign(this, { s, c }); },
+  update(t) {
+    const make = ease((t - 2.6) / 0.8); this.hemi.intensity = 0.5 + make * 0.45; this.sl.intensity = 1.0 + make * 1.6;
+    this.girl.G.position.set(lerp(-0.9, -0.36, make), 0.5, 0.3); this.boy.G.position.set(lerp(0.9, 0.36, make), 0.5, 0.3);
+    this.girl.G.rotation.y = lerp(-2.3, Math.PI / 2, make); this.boy.G.rotation.y = lerp(2.3, -Math.PI / 2, make);
+    const arms = 1 - make; this.girl.pose({ armLx: -1.2 * arms - 1.2 * make, armRx: -1.2 * arms - 1.2 * make, armL: -0.9 * arms + 0.4 * make, armR: -0.9 * arms + 0.4 * make, smile: make > 0.5, headX: arms * 0.1 + make * 0.3 });
+    this.boy.pose({ armLx: -1.2 * arms - 1.3 * make, armRx: -1.2 * arms - 1.3 * make, armL: -0.9 * arms + 0.5 * make, armR: -0.9 * arms + 0.5 * make, smile: make > 0.5 });
+    this.c.position.set(Math.sin(t * 0.2) * 0.8, 2.2, 7.6); this.c.lookAt(0, 1.3, 0.3); this.hS = toScreen(V(0, 2.5, 0.3), this.c); bloom.strength = 0.2; return this.c;
+  },
+  bg(t) { const k = ease((t - 2.6) / 0.8); const g = ctx.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, mix('#4a5670', '#59b8ff', k)); g.addColorStop(1, mix('#9aa3b5', '#d8f0ff', k)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); },
+  fg(t) {
+    const k = 1 - ease((t - 2.4) / 0.6), [x, y] = this.hS;
+    if (k > 0) { ctx.globalAlpha = k; ctx.fillStyle = '#3a3f4f'; [[-110, 0, 120], [0, -30, 150], [110, 0, 120]].forEach(([dx, dy, w]) => ctx.fillRect(x + dx - w / 2, y - 200 + dy, w, 80));
+      ctx.fillStyle = '#9fb4d8'; const r = rng(2); for (let i = 0; i < 20; i++) { const rx = x - 170 + r() * 340, ry = y - 120 + ((t * 400 + r() * 300) % 300); ctx.fillRect(rx, ry, 4, 16); }
+      if ((t * 3) % 1 < 0.12) { ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.moveTo(x + 10, y - 130); ctx.lineTo(x - 20, y - 60); ctx.lineTo(x + 5, y - 60); ctx.lineTo(x - 15, y + 10); ctx.lineTo(x + 30, y - 80); ctx.lineTo(x + 5, y - 80); ctx.fill(); }
+      ctx.globalAlpha = 1; }
+    if (t > 3.0) { const kk = easeOutBack((t - 3.0) / 0.4); pixHeart(ctx, x - 28 * kk, y - 80 + Math.sin(t * 4) * 6, Math.max(1, Math.round(8 * kk))); }
+  },
+};
+
+/* ---- H20. Piscina ---- */
+SC.h20 = {
+  build() { const s = newScene(0.7), c = cam(40); s.add(new THREE.HemisphereLight('#bfe6ff', '#e8d9a0', 1.0)); sun(s, '#fff1d6', 2.8, V(5, 10, 7), 10);
+    const L = []; for (let x = -7; x <= 7; x++) for (let z = -5; z <= 5; z++) { const pool = Math.abs(x) <= 3 && z >= -2 && z <= 2; if (!pool) L.push([x, -0.5, z, (x + z) % 2 ? '#f4f4f4' : '#e2eef4']); else L.push([x, -1.6, z, (x + z) % 2 ? '#3fb0e8' : '#55c0f0']); }
+    for (let x = -3; x <= 3; x++) for (const z of [-3, 3]) L.push([x, -1.05, z, '#ffffff', 1, 1.1, 1]); for (let z = -2; z <= 2; z++) for (const x of [-4, 4]) L.push([x, -1.05, z, '#ffffff', 1, 1.1, 1]);
+    s.add(colorBlocks(L, 1, { roughness: 0.4 }));
+    this.wat = new THREE.Mesh(new THREE.BoxGeometry(7, 0.05, 5), phys({ color: '#5fd0ff', roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.3, depthWrite: false })); this.wat.position.set(0, 0.6, 0); s.add(this.wat);
+    this.boy = buildChar(BOY_SWIM); this.girl = buildChar(GIRL_SWIM); [this.boy, this.girl].forEach(ch => { s.add(ch.G); shadows(ch.G); });
+    const BL = []; vox(3, 3, 3, (x, y, z) => ['#ff4d6d', '#ffffff', '#ffd23f', '#3f7be0'][(x > 0 ? 1 : 0) + (z > 0 ? 2 : 0)]).forEach(p => BL.push(p)); this.ball = colorBlocks(BL, 0.07); s.add(this.ball);
+    Object.assign(this, { s, c }); },
+  update(t) {
+    this.wat.position.y = 0.6 + Math.sin(t * 2) * 0.02;
+    this.girl.G.position.set(-0.7, -0.3 + Math.sin(t * 2) * 0.03, 0.4); this.boy.G.position.set(0.7, -0.3 + Math.sin(t * 2 + 1) * 0.03, 0.4); this.girl.G.rotation.y = 0.5; this.boy.G.rotation.y = -0.5;
+    const ph = (t * 1.2) % 2, toB = ph < 1, u = toB ? ph : ph - 1;
+    this.ball.position.set(toB ? lerp(-0.5, 0.5, u) : lerp(0.5, -0.5, u), 2.2 + Math.sin(u * Math.PI) * 1.0, 0.6); this.ball.rotation.set(t * 3, t * 2, 0);
+    this.girl.pose({ armL: toB && u < 0.2 ? 2.8 : 0.6, armR: toB && u < 0.2 ? 2.8 : 0.6, smile: true }); this.boy.pose({ armL: !toB && u < 0.2 ? 2.8 : 0.6, armR: !toB && u < 0.2 ? 2.8 : 0.6, smile: true });
+    this.c.position.set(Math.sin(t * 0.25) * 1.2, 3.2, 7.6); this.c.lookAt(0, 1.2, 0.2); this.sp = [toScreen(V(-0.7, 0.9, 0.6), this.c), toScreen(V(0.7, 0.9, 0.6), this.c)]; bloom.strength = 0.2; return this.c;
+  },
+  bg(t) { SC.beach.bg(t); },
+  fg(t) { const r = rng(3); this.sp.forEach(([x, y], j) => { for (let i = 0; i < 6; i++) { const d = (t * 1.5 + i / 6 + j * 0.3) % 1; ctx.globalAlpha = 1 - d; ctx.fillStyle = '#e8fbff'; ctx.fillRect(x + (r() - 0.5) * 140 * d, y - 60 * Math.sin(d * Math.PI), 8, 8); } }); ctx.globalAlpha = 1; },
+};
+
+/* ---- H21. En el tren, abrazados ---- */
+SC.h21 = {
+  build() { const s = newScene(0.6), c = cam(42); s.add(new THREE.HemisphereLight('#e8f0ff', '#606070', 1.0)); const d = new THREE.DirectionalLight('#ffffff', 1.4); d.position.set(0, 4, 6); s.add(d);
+    const L = []; for (let x = -4; x <= 4; x++) for (let z = -1; z <= 3; z++) L.push([x, -0.5, z, '#4a4f5c']);
+    for (let x = -4; x <= 4; x++) for (let y = 0; y < 5; y++) if (!(y >= 1 && y <= 2 && x % 3 !== 0)) L.push([x, y + 0.5, -1.4, y === 0 ? '#d62839' : '#e8e8ee']);
+    for (let x = -4; x <= 4; x++) L.push([x, 4.8, 1, '#d8d8e0', 1, 0.3, 5]);
+    L.push([0, 0.35, -0.55, '#2f5fb8', 2.0, 0.25, 0.75], [0, 1.0, -0.95, '#2f5fb8', 2.0, 1.1, 0.2], [-1.05, 0.5, -0.55, '#22448a', 0.12, 0.6, 0.75], [1.05, 0.5, -0.55, '#22448a', 0.12, 0.6, 0.75]);
+    s.add(colorBlocks(L, 1, { roughness: 0.6 }));
+    this.boy = buildChar(BOY); this.girl = buildChar(GIRL); [this.boy, this.girl].forEach(ch => { s.add(ch.G); shadows(ch.G); }); Object.assign(this, { s, c }); },
+  update(t) {
+    const sway = Math.sin(t * 6) * 0.01; this.girl.G.position.set(-0.4, -0.25 + 0.3 + sway, -0.5); this.boy.G.position.set(0.4, -0.25 + 0.3 + sway, -0.5);
+    this.girl.pose({ armLx: -0.9, armRx: -0.9, armR: -0.7, smile: true, headX: 0.1 }); this.girl.head.rotation.z = -0.3;
+    this.boy.pose({ armL: 1.4, armLx: -0.5, smile: true, headY: 0.25 }); sitChar(this.boy); sitChar(this.girl);
+    this.c.position.set(Math.sin(t * 0.2) * 0.5, 1.7, 6.2); this.c.lookAt(0, 1.15, -0.5); this.hS = toScreen(V(0, 2.4, -0.5), this.c); bloom.strength = 0.15; return this.c;
+  },
+  bg(t) { const g = ctx.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, '#7fc4ff'); g.addColorStop(1, '#e0f2ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const r = rng(8); for (let i = 0; i < 12; i++) { const x = ((r() * 1400 - t * 520) % 1400 + 1400) % 1400 - 300, h = 100 + r() * 200; ctx.fillStyle = i % 2 ? '#5aa84a' : '#4a9a3a'; ctx.fillRect(x, 700 - h, 160 + r() * 120, h + 300); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 20, 700 - h, 100, 30); } },
+  fg(t) { const [x, y] = this.hS; pixHeart(ctx, x - 21, y - 40 + Math.sin(t * 3) * 6, 6); },
+};
+
+/* ---- H22. ¡Se volvió gallina! ---- */
+SC.h22 = {
+  build() { const s = newScene(0.6), c = cam(38); s.add(new THREE.HemisphereLight('#bfe6ff', '#6a8a40', 0.9)); sun(s, '#fff1d6', 2.6, V(5, 10, 7), 10); ground(s, 8, 7);
+    this.boy = buildChar(BOY); this.girl = buildChar(GIRL); [this.boy, this.girl].forEach(ch => { s.add(ch.G); shadows(ch.G); }); this.ch = chicken(); s.add(this.ch); Object.assign(this, { s, c }); },
+  update(t) {
+    const tr = t > 1.6; this.girl.G.visible = !tr; this.ch.visible = tr;
+    this.girl.G.position.set(-0.6, 0.5, 0.3); this.girl.G.rotation.y = 0.4; this.girl.pose({ smile: true, armL: 0.3, armR: 2.6 + Math.sin(t * 8) * 0.2 });
+    const k = easeOutBack((t - 1.6) / 0.5); this.ch.position.set(-0.6, 0.5 + Math.abs(Math.sin(t * 7)) * 0.12, 0.4); this.ch.scale.setScalar(Math.max(0.001, k)); this.ch.rotation.y = 0.4 + Math.sin(t * 4) * 0.3;
+    this.boy.G.position.set(0.7, 0.5, 0.3); this.boy.G.rotation.y = -0.4; this.boy.pose({ smile: t > 2.8, armL: tr && t < 2.8 ? 2.8 : 0.1, armR: tr && t < 2.8 ? 2.8 : 0.1, headY: 0.2 });
+    this.c.position.set(Math.sin(t * 0.3) * 0.8, 2.0, 7.0); this.c.lookAt(0, 1.2, 0.3); this.gS = toScreen(V(-0.6, 1.2, 0.4), this.c); this.bS = toScreen(V(0.7, 2.3, 0.3), this.c); bloom.strength = 0.2; return this.c;
+  },
+  bg(t) { SC.h1.bg(t); },
+  fg(t) {
+    const d = t - 1.6; if (d > -0.2 && d < 0.8) { const [x, y] = this.gS, r = rng(9); for (let i = 0; i < 24; i++) { const an = r() * 6.28, v = 80 + r() * 160; ctx.globalAlpha = Math.max(0, 1 - Math.abs(d) / 0.8); sparkle(ctx, x + Math.cos(an) * v * Math.max(0, d + 0.2), y + Math.sin(an) * v * Math.max(0, d + 0.2), 10 + r() * 8, ['#fff', '#ffe08a', '#ffc2f0'][i % 3]); } ctx.globalAlpha = 1; }
+    if (t > 1.9) sayB('¡¿?!', this.bS[0], this.bS[1], (t - 1.9) / 0.3 * (t < 2.8 ? 1 : Math.max(0, 1 - (t - 2.8) / 0.2)));
+    if (t > 2.1) { ctx.save(); ctx.globalAlpha = ease((t - 2.1) / 0.3); ctx.font = `900 50px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 10; ctx.strokeStyle = '#b8463a'; ctx.fillStyle = '#fff'; ctx.strokeText('¡CO-COC!', this.gS[0] + 60, this.gS[1] - 210); ctx.fillText('¡CO-COC!', this.gS[0] + 60, this.gS[1] - 210); ctx.restore(); }
+  },
+};
+
+/* ---- H23. Florecitas en la cabeza ---- */
+SC.h23 = {
+  build() { const s = newScene(0.6), c = cam(36); s.add(new THREE.HemisphereLight('#bfe6ff', '#6a8a40', 0.9)); sun(s, '#fff1d6', 2.6, V(5, 10, 7), 10); ground(s, 8, 7);
+    const F = [], r = rng(44); for (let i = 0; i < 160; i++) { const x = (r() - 0.5) * 12, z = -4 + r() * 7; F.push([x, 0.05, z, '#3f9b32', 0.04, 0.1, 0.04], [x, 0.12, z, '#ffffff', 0.16, 0.04, 0.16], [x, 0.14, z, '#f2c14e', 0.06, 0.04, 0.06]); } s.add(colorBlocks(F, 1, { roughness: 0.6 }));
+    this.boy = buildChar(BOY); this.girl = buildChar(GIRL); [this.boy, this.girl].forEach(ch => { s.add(ch.G); shadows(ch.G); }); this.cg = crown(this.girl); this.cb = crown(this.boy); Object.assign(this, { s, c }); },
+  update(t) {
+    const k = easeOutBack((t - 0.6) / 0.5); [this.cg, this.cb].forEach(m => { m.visible = k > 0; m.scale.setScalar(Math.max(0.001, k)); });
+    this.girl.G.position.set(-0.45, 0.5, 0.3); this.boy.G.position.set(0.45, 0.5, 0.3); this.girl.G.rotation.y = 0.2; this.boy.G.rotation.y = -0.2;
+    this.girl.pose({ smile: true, headY: 0.2, headX: Math.sin(t * 2) * 0.05, armR: 0.3 }); this.boy.pose({ smile: true, headY: -0.2, armL: 0.3 });
+    this.c.position.set(Math.sin(t * 0.3) * 0.8, 2.3, 4.6); this.c.lookAt(0, 1.75, 0.3); bloom.strength = 0.2; return this.c;
+  },
+  bg(t) { SC.h1.bg(t); },
+  fg(t) { const r = rng(6); for (let i = 0; i < 12; i++) { const x = (r() * W + t * 40) % W, y = (r() * H + t * 70) % H; ctx.save(); ctx.translate(x, y); ctx.rotate(t + i); ctx.fillStyle = '#ffffff'; ctx.fillRect(-6, -3, 12, 6); ctx.restore(); } },
+};
+
+/* ---- H24. Caminando por la montaña nevada ---- */
+SC.h24 = {
+  build() { const s = newScene(0.6), c = cam(40); s.add(new THREE.HemisphereLight('#dfeeff', '#8090a8', 0.9)); sun(s, '#fff1e0', 1.8, V(4, 10, 7), 10); snowGround(s, 9, 9);
+    this.boy = buildChar(BOY); this.girl = buildChar(GIRL); [this.boy, this.girl].forEach(ch => { s.add(ch.G); shadows(ch.G); }); Object.assign(this, { s, c }); },
+  update(t) {
+    const z = -3 + t * 0.7; this.girl.G.position.set(-0.4, 0, z); this.boy.G.position.set(0.4, 0, z);
+    this.girl.pose({ walk: t * 5, armR: 0.35, smile: true, headY: 0.2 }); this.boy.pose({ walk: t * 5 + Math.PI, armL: 0.35, smile: true, headY: -0.2 });
+    this.c.position.set(1.2, 2.4, z + 6.5); this.c.lookAt(0, 1.2, z); this.hS = toScreen(V(0, 2.5, z), this.c); bloom.strength = 0.15; this.thr = 0.97; return this.c;
+  },
+  bg(t) { SC.h12.bg(t); },
+  fg(t) { snow2D(t, 60, 0.5); const [x, y] = this.hS; pixHeart(ctx, x - 21, y - 40 + Math.sin(t * 3) * 6, 6); },
+};
+
+const SEGH4 = [
+  [93, 97, SC.h18, speed(93, 1), ['Nuestro primer beso…', 'fue en nuestra segunda cita']],
+  [97, 100.5, SC.h18, speed(93, 1), ['Le enseñé un truco de jiu-jitsu', '(me lo inventé…', 'y ella sí sabía jiu-jitsu)']],
+  [100.5, 105, SC.h18, speed(93, 1), ['…y nos besamos', 'Desde ese 10 de enero', 'inició algo tan hermoso']],
+  [105, 109, SC.h15, speed(105, 1), ['Un día me dijo que', 'le gustaban las cabritas…']],
+  [109, 114, SC.h15, speed(105, 1), ['Y un día llegué con…', '¡una cabrita amarilla!']],
+  [114, 117, SC.h15, speed(105, 1), ['Era no binario…', '¡y no nos importó!']],
+  [117, 124, SC.h16, speed(117, 1), ['Los días pasaron…', 'y la familia creció']],
+  [124, 129, SC.h19, speed(124, 1), ['Hubo días malos…', 'peleamos, discutimos…', 'pero siempre hubo amor']],
+  [129, 133.5, SC.h20, speed(129, 1), ['Nos amábamos,', 'reíamos, salíamos…']],
+  [133.5, 138, SC.h21, speed(133.5, 1), ['…nos abrazábamos…']],
+  [138, 142.5, SC.h22, speed(138, 1), ['…a veces ella', 'se volvía gallina…']],
+  [142.5, 147, SC.h23, speed(142.5, 1), ['…nos poníamos', 'florecitas…']],
+  [147, 152.5, SC.h24, speed(147, 1), ['Esos días fueron', 'demasiado hermosos']],
+  [152.5, 157, SC.h7, speed(152.5, 1), null],
+];
+
+const SEGHF = [...SEGH2.slice(0, -1), ...SEGH3.filter(sg => sg[0] < 93), ...SEGH4];
+const TL = VHIST ? SEGHF : VSONG ? SEGSONG : VFULL2 ? SEGFULL2 : VFULL ? SEGFULL : V16 ? SEG16 : SEG3, DURX = VHIST ? 157 : VSONG ? DSONG : VFULL2 ? DUR3 + SHIFT + OFF : VFULL ? DUR3 + SHIFT : V16 ? 16.02 : DUR3;
 const KARAOKE = VSONG || VFULL2 || VFULL || V16;
 
 function render3(t) {
