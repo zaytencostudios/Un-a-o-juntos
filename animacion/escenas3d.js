@@ -1422,23 +1422,23 @@ const KID2 = { ...GIRL, pal: { ...GIRL.pal, W: '#46b35a', w: '#3a9a4a', Y: '#2a1
 function nbHeart(x, y, s) { const rows = ['.RR.RR.', 'RRRRRRR', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...'], cols = ['#fcf434', '#fcf434', '#ffffff', '#9c59d1', '#2c2c2c', '#2c2c2c'];
   rows.forEach((r, j) => pix(ctx, x, y + j * s, s, [r], { R: cols[j] })); }
 
-/* ---- H11. Seguimos hablando mientras íbamos al colegio ---- */
-SC.h11 = Object.create(SC.h8); SC.h11.night = false;
+/* ---- H11. Ese día me quedé en mi casa, en mi cama, hablando con ella ---- */
+SC.h11 = Object.create(SC.h10);
 Object.assign(SC.h11, {
-  build() { SC.h8.build.call(this); this.ph = giveHand(this.boy, phoneMesh()); this.ph.visible = true; },
+  build() { SC.h10.build.call(this); this.ph.visible = false; this.hp = giveHand(this.boy, phoneMesh(1.2)); this.hp.visible = true; },
   update(t) {
-    this.world.position.z = -((t * 2.2) % 12);
-    this.boy.pose({ walk: t * 6, armRx: -0.85, headX: 0.35, smile: true, bob: Math.abs(Math.sin(t * 6)) * 0.04, baseY: 0 }); this.boy.G.rotation.x = 0;
-    const a = Math.sin(t * 0.5) * 0.2; this.c.position.set(2.2 + a, 2.3, 6.0); this.c.lookAt(0, 1.2, -0.5);
-    this.dS = toScreen(V(0, 2.3, 0), this.c); bloom.strength = 0.15; return this.c;
+    const cam = SC.dream.update.call(this, t); this.cloud.visible = false; this.bubbles.forEach(([m]) => m.visible = false); this.ck = 0;
+    if (this.boy.sleep) this.boy.sleep = false; this.boy.setSmile(true);
+    this.boy.armR.visible = true; this.boy.armR.rotation.set(-0.9, 0, 0.5);
+    return cam;
   },
-  bg(t) { const g = ctx.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#ffc89a'); g.addColorStop(1, '#ffeedd'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); },
   fg(t) {
-    ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(0, 0, W, 470);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(0, 0, W, 480);
     chatB('buenos díaaas', 40, 50, false, (t - 0.3) / 0.3, 30);
-    chatB('buenos días, ya voy al colegio', 680, 140, true, (t - 1.2) / 0.3, 30);
-    chatB('yo tambiéen jaja', 40, 250, false, (t - 2.2) / 0.3, 30);
-    chatB('te quiero', 680, 340, true, (t - 3.2) / 0.3, 30);
+    chatB('hoy me quedé en mi casa', 680, 140, true, (t - 1.2) / 0.3, 30);
+    chatB('aquí en mi cama jaja', 680, 230, true, (t - 2.0) / 0.3, 30);
+    chatB('jajaja', 40, 320, false, (t - 3.0) / 0.3, 30);
+    const [hx, hy] = this.headScreen; if (t > 3.4) pixHeart(ctx, hx - 20, hy - 70 + Math.sin(t * 3) * 6, 5);
   },
 });
 
@@ -1619,7 +1619,7 @@ SC.h16 = {
 };
 
 const SEGH3 = [
-  [66, 71.5, SC.h11, speed(66, 1), ['Ella me despertó y todo siguió…', 'seguimos hablando', 'mientras íbamos al colegio']],
+  [66, 71.5, SC.h11, speed(66, 1), ['Ella me despertó…', 'ese día me quedé en casa,', 'en mi cama, hablando con ella']],
   [71.5, 74.2, SC.h12, speed(71.5, 1), ['Hasta que un día', 'decidimos vernos…']],
   [74.2, 77.5, SC.h12, speed(71.5, 1), ['No sabía que vivía', 'en un cerro…', '¡ahora lo subo cada día!']],
   [77.5, 83, SC.h13, speed(77.5, 1), ['Nuestra primera cita…', '¡nos atacaron con', 'bolas de nieve!']],
