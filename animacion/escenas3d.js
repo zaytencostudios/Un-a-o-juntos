@@ -2210,7 +2210,6 @@ SC.v9 = Object.create(SC.h9);
 Object.assign(SC.v9, {
   build() {
     SC.h9.build.call(this);
-    this.s.remove(this.fr.G); this.fr = buildChar(FRIEND_M); this.s.add(this.fr.G); shadows(this.fr.G);
     const K = []; for (let y = 0; y < 5; y++) for (let x = 0; x < 2; x++) K.push([x, y, 0, y === 4 ? '#d62839' : (y >= 1 && y <= 3 ? (x === 0 ? '#9fd8ff' : '#e8e8ee') : '#d0d0d8')]);
     [[0, 1.2], [0, 2.0], [0, 2.8]].forEach(([x, y]) => [-0.25, 0.05, 0.3].forEach((dx, i) => K.push([x + dx, y, 0.52, ['#3f8fe0', '#ff8a3d', '#5cc94a'][i], 0.16, 0.5, 0.05])));
     this.kiosk = colorBlocks(K, 0.45, { roughness: 0.4, emissive: '#223344', emissiveIntensity: 0.3 }); this.kiosk.position.set(2.0, 0.22, -2.05); this.s.add(this.kiosk);
@@ -2592,17 +2591,14 @@ function suitcase() { const L = []; for (let x = -3; x <= 3; x++) for (let y = 0
   [[-1, 0x3cb371], [0, 0xffffff], [1, 0xd62839]].forEach(([dx, c]) => { for (let y = 3; y <= 5; y++) L.push([dx, y, 1.6, '#' + c.toString(16).padStart(6, '0'), 1, 1, 0.3]); }); L.push([0, 4.05, 1.8, '#8a5a2b', 0.6, 0.6, 0.2], [0, 3.65, 1.8, '#3c8a50', 0.7, 0.2, 0.2]);
   for (let x = -1; x <= 1; x++) L.push([x, 8.5, 0, '#222', 1, 1, 0.6]); L.push([-1, 8, 0, '#222'], [1, 8, 0, '#222']);
   const m = colorBlocks(L, 0.09, { roughness: 0.5 }); shadows(m); return m; }
-const FRIEND_M = { ...BOY, isBoy: true, pal: { ...BOY.pal, H: '#3a2418', K: '#3a6fb8', G: '#2f5fa0', B: '#ffffff', O: '#ffd23f', P: '#2e3038', p: '#24262c' } };
 const BUDDY = { ...BOY, isBoy: true, pal: { ...BOY.pal, H: '#5a3a22', K: '#2f6b3a', G: '#285a32', B: '#e8e8e8', O: '#ffd23f', P: '#3a3a44', p: '#30303a' } };
-function robberMask(ch) { const L = [], k = '#141414'; [[-3.75, 1.3], [0, 2.0], [3.75, 1.3]].forEach(([x, w]) => L.push([x, 3.8, 4.25, k, w, 2.1, 0.3])); L.push([0, 4.6, 4.25, k, 8.6, 0.6, 0.3], [-4.3, 3.8, 0, k, 0.3, 2.0, 8.6], [4.3, 3.8, 0, k, 0.3, 2.0, 8.6], [0, 3.8, -4.3, k, 8.6, 2.0, 0.3]);
-  const m = colorBlocks(L, P, { roughness: 0.5 }); m.visible = false; ch.head.add(m); return m; }
 
-// VC. Le mandé seguimiento… después de tener su contacto tres meses
+// VC. Le mandé seguimiento… después de rogar tres meses por su contacto
 SC.vC = {
   build() {
     const s = newScene(0.45), c = cam(38); s.add(new THREE.HemisphereLight('#8f8ad8', '#3a2a20', 0.7)); sun(s, '#b9c8ff', 0.9, V(4, 7, 6), 8);
     roomSet(s, 'night'); const lamp = new THREE.PointLight('#ffb766', 6, 7, 1.6); lamp.position.set(-1.8, 2.2, 1.2); s.add(lamp);
-    this.boy = buildChar(BOY); this.boy.G.position.set(-0.8, 0, 1.0); this.boy.G.rotation.y = 0.5; s.add(this.boy.G); shadows(this.boy.G); this.mask = robberMask(this.boy);
+    this.boy = buildChar(BOY); this.boy.G.position.set(-0.8, 0, 1.0); this.boy.G.rotation.y = 0.5; s.add(this.boy.G); shadows(this.boy.G);
     this.ph = bigPhone(s); this.ph.PH.position.set(0.8, 0, 0.6); this.ph.PH.rotation.y = -0.35;
     Object.assign(this, { s, c });
   },
@@ -2614,21 +2610,23 @@ SC.vC = {
       if (t > E.follow - 0.3 && t < E.follow + 0.3) { x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.arc(150, 300, 22, 0, 7); x.fill(); }
       for (let i = 0; i < 6; i++) { x.fillStyle = ['#ffd6e6', '#cfe8ff', '#fff2b0', '#d8f5d0', '#e8d8ff', '#ffe0c8'][i]; x.fillRect(8 + (i % 3) * 82, 322 + Math.floor(i / 3) * 74, 78, 70); }
     } else { phHead(x, 'Contactos'); x.font = `600 17px ${FONT}`; x.textAlign = 'left'; ['Abuela', 'Mamá', '♥ ella ♥', 'Profe', 'Tío'].forEach((n, i) => { const hl = i === 2; x.fillStyle = hl ? '#ffe3f0' : '#ffffff'; x.fillRect(0, 76 + i * 56, 260, 54); x.fillStyle = hl ? '#e8207a' : '#bbb'; x.beginPath(); x.arc(34, 103 + i * 56, 16, 0, 7); x.fill(); x.fillStyle = '#111'; x.fillText(n, 62, 109 + i * 56); x.fillStyle = '#eee'; x.fillRect(0, 130 + i * 56, 260, 1); });
-      x.fillStyle = '#e8207a'; x.font = `700 14px ${FONT}`; x.fillText('guardado hace 3 meses', 62, 128 + 2 * 56 - 2); }
+      x.fillStyle = '#e8207a'; x.font = `700 14px ${FONT}`; x.fillText('¡por fin lo tengo!', 62, 128 + 2 * 56 - 2); }
     this.ph.stex.needsUpdate = true;
   },
   update(t) {
-    const E = this.E; this.screen(t); this.mask.visible = t > E.mask[0] && t < E.mask[1]; const shrug = win(t, E.crees, null, 0.3);
-    this.boy.pose({ armR: 0.15 + shrug * 0.9, armL: shrug * 0.9, armRx: -0.5 * (1 - shrug), headY: -0.35 + Math.sin(t * 1.5) * 0.1, headX: 0.1, smile: t < E.mask[0] || t > E.crees });
-    this.boy.G.position.x = -0.8 + (this.mask.visible ? Math.sin(t * 3) * 0.08 : 0);
+    const E = this.E; this.screen(t); const shrug = win(t, E.crees, null, 0.3), beg = win(t, E.beg[0], E.beg[1], 0.35, 0.35), pl = beg * (1.45 + Math.sin(t * 9) * 0.12);
+    this.boy.pose({ armR: (0.15 + shrug * 0.9) * (1 - beg) - 0.2 * beg, armL: shrug * 0.9 * (1 - beg) - 0.2 * beg, armRx: -0.5 * (1 - shrug) * (1 - beg) - pl, armLx: -pl, headY: (-0.35 + Math.sin(t * 1.5) * 0.1) * (1 - beg), headX: 0.1 - 0.4 * beg, smile: t < E.beg[0] || t > E.crees });
+    this.boy.G.position.set(-0.8, -0.42 * beg + (beg > 0.9 ? Math.abs(Math.sin(t * 4.5)) * 0.03 : 0), 1.0); this.boy.G.rotation.y = lerp(0.5, 0.2, beg); this.boy.legL.rotation.x = -Math.PI / 2 * beg; this.boy.legR.rotation.x = 0;
     const a = Math.sin(t * 0.3) * 0.12; this.c.position.set(0.1 + Math.sin(a) * 4, 2.2, 9.0); this.c.lookAt(0.05, 1.35, 0.6);
     this.hS = toScreen(V(-0.8, 2.4, 1.0), this.c); bloom.strength = 0.2; return this.c;
   },
   bg() { ctx.fillStyle = '#2d2a5a'; ctx.fillRect(0, 0, W, H); },
   fg(t) {
-    const E = this.E, ck = win(t, E.cal, E.mask[0], 0.3, 0.3); if (ck > 0) { const months = ['SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE'], i = E.months.filter(m => t >= m).length - 1;
+    const E = this.E, ck = win(t, E.cal, E.beg[0], 0.3, 0.3); if (ck > 0) { const months = ['SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE'], i = E.months.filter(m => t >= m).length - 1;
       calCard(200, 210, months[Math.max(0, i)], String(Math.max(1, i + 1)), ck * (1 + (i >= 0 ? 0.08 * Math.max(0, 1 - (t - E.months[i]) / 0.25) : 0)), 0.75); bigText(`${Math.max(1, i + 1)} ${i >= 1 ? 'meses' : 'mes'}…`, 200, 330, 40, ck, '#ffe08a'); }
-    pill('ladrón de contactos', W / 2, 230, win(t, E.ladron, E.mask[1] - 0.2), '#262626', 34);
+    const [hx, hy] = this.hS; sayB('¿me pasas su contacto?', hx + 40, hy + 30, win(t, E.beg[0] + 0.1, E.porfa - 0.15, 0.25, 0.2), true, 30);
+    [['¡porfa!', E.porfa, -150, -10], ['¡porfis!', E.porfa + 0.55, 170, -70], ['¡porfa porfa!', E.porfa + 1.1, 20, -150]].forEach(([w, t0, dx, dy]) => bigText(w, clamp(hx + dx, 130, W - 130), hy + dy, 38, win(t, t0, E.beg[1] - 0.1, 0.2, 0.3), '#ffe08a', '#ff3b6b', Math.sin(t0) * 0.12));
+    pill('rogando por su contacto', W / 2, 230, win(t, E.porfa, E.beg[1] - 0.2), '#ff5fa2', 34);
     if (t > E.crees) { const [x, y] = this.hS; ctx.fillStyle = 'rgba(255,80,110,0.6)'; ctx.fillRect(x - 34, y + 62, 18, 9); ctx.fillRect(x + 12, y + 62, 18, 9); bigText('jeje', x + 90, y - 30, 40, (t - E.crees) / 0.3, '#ffe08a'); }
   },
 };
@@ -2680,7 +2678,7 @@ SC.vOut = {
     [-6, -1, 4, 8].forEach(x => { const l = new THREE.PointLight('#ffcf80', 5, 7, 1.5); l.position.set(x, 3.0, -1.0); s.add(l); });
     const sc = document.createElement('canvas'); sc.width = 512; sc.height = 96; const x = sc.getContext('2d'); x.fillStyle = '#1f3f8a'; x.fillRect(0, 0, 512, 96); x.fillStyle = '#fff'; x.font = `900 64px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BAHNHOF', 256, 52);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.56), new THREE.MeshBasicMaterial({ map: ctex(sc, false) })); sign.position.set(0.5, 5.6, -6.4); s.add(sign);
-    this.girl = buildChar(GIRL); this.fr = buildChar(FRIEND_M); this.boy = buildChar(BOY); this.bud = buildChar(BUDDY); [this.girl, this.fr, this.boy, this.bud].forEach(ch => { s.add(ch.G); shadows(ch.G); });
+    this.girl = buildChar(GIRL); this.fr = buildChar(FRIEND); this.boy = buildChar(BOY); this.bud = buildChar(BUDDY); [this.girl, this.fr, this.boy, this.bud].forEach(ch => { s.add(ch.G); shadows(ch.G); });
     this.ph = giveHand(this.boy, phoneMesh()); Object.assign(this, { s, c });
   },
   update(t) {
@@ -2701,7 +2699,7 @@ SC.vOut = {
     const E = this.E; snow2D(t, 80, 0.7, 19);
     pill('antes de irme a México', W / 2, 230, win(t, E.antes, E.ella - 1), '#3797f0', 34);
     const g = win(t, E.ella, E.yo - 0.6), b = win(t, E.yo, E.buzz - 0.4);
-    nameTag('ella', this.gS[0], this.gS[1] - 50, g); nameTag('su amigo', this.fS[0], this.fS[1] - 50, g);
+    nameTag('ella', this.gS[0], this.gS[1] - 50, g); nameTag('su amiga', this.fS[0], this.fS[1] - 50, g);
     nameTag('yo', this.bS[0], this.bS[1] - 50, b); nameTag('otra persona', this.uS[0], this.uS[1] - 50, b);
     if (t > E.buzz && t < E.buzz + 1.2) { const [x, y] = this.bS; ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 5; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x + 40, y + 150, 30 + i * 18 + ((t * 60) % 18), -2.4, -0.7); ctx.stroke(); } }
     chatFeed(E.msgs, t, 60, 420, 30);
@@ -2775,7 +2773,7 @@ SC.vBus = {
   fg(t) {
     const E = this.E; snow2D(t, 40, 0.5, 29);
     if (t < E.stop) { pill('¡primera cita!', W / 2, 220, win(t, E.cita, E.sorpresa - 0.3), '#ff5fa2', 36); bigText('¡!', this.bS[0] + 90, this.bS[1] - 120, 64, win(t, E.sorpresa, E.hora - 0.3), '#ffe08a');
-      clock2D(W / 2, 260, 70, (t - E.hora) * 22, (t - E.hora) * 2, win(t, E.hora, E.stop - 0.3, 0.4, 0.3), '1 h 30 min'); bigText('¿?', W / 2 + 110, 210, 48, win(t, E.algo, E.stop - 0.3), '#ffffff'); }
+      clock2D(W / 2, 260, 70, (t - E.hora) * 22, (t - E.hora) * 2, win(t, E.hora, E.stop - 0.3, 0.4, 0.3), '1 h 30 de mi casa'); bigText('¿?', W / 2 + 110, 210, 48, win(t, E.algo, E.stop - 0.3), '#ffffff'); }
     else { thinkB('¿y el bus…?', this.wS[0], this.wS[1], win(t, E.stop + 0.6, E.tarde - 0.2), 30); bigText('¡siempre tarde!', W / 2, 250, 52, win(t, E.siempre, null, 0.3), '#ff4040', '#ffffff', -0.06); }
   },
 };
@@ -3009,12 +3007,21 @@ SC.vHair = {
 // VRing. Le propuse matrimonio… y ahora somos prometidos
 SC.vRing = {
   build() {
-    const s = newScene(0.35), c = cam(38); s.add(new THREE.HemisphereLight('#6a7ab8', '#30402a', 0.6)); sun(s, '#9fb4ff', 0.6, V(4, 10, 5), 10); ground(s, 9, 8);
-    const L = [], B = []; for (const x of [-2.6, 2.6]) for (let y = 0; y < 3.2; y += 0.4) L.push([x, y + 0.2, -1.6, '#6b4a2c', 0.14, 0.4, 0.14]);
-    for (let i = 0; i <= 20; i++) { const x = lerp(-2.6, 2.6, i / 20), y = 3.1 - Math.sin(i / 20 * Math.PI) * 0.6; L.push([x, y, -1.6, '#3a3a40', 0.26, 0.03, 0.03]); if (i % 2 === 0) B.push([x, y - 0.1, -1.6, ['#ffd27a', '#ff9ac4', '#9fe0ff'][(i / 2) % 3], 0.12, 0.14, 0.12]); }
-    s.add(colorBlocks(L, 1, { roughness: 0.7 })); s.add(colorBlocks(B, 1, { emissive: '#ffcf80', emissiveIntensity: 2.2, roughness: 0.3 }));
-    [-1.6, 0, 1.6].forEach(x => { const l = new THREE.PointLight('#ffcf80', 3, 5, 1.6); l.position.set(x, 2.6, -1.2); s.add(l); });
-    const F = [], r = rng(91); for (let i = 0; i < 120; i++) { const x = (r() - 0.5) * 12, z = -5 + r() * 8; F.push([x, 0.05, z, '#3f9b32', 0.04, 0.1, 0.04], [x, 0.13, z, ['#ff8fbf', '#ffffff', '#ffd23f'][i % 3], 0.14, 0.06, 0.14]); } s.add(colorBlocks(F, 1, { roughness: 0.7 }));
+    const s = newScene(0.35), c = cam(38); s.add(new THREE.HemisphereLight('#6a7ab8', '#2a2f3a', 0.6)); sun(s, '#9fb4ff', 0.6, V(4, 10, 5), 10);
+    // un mirador en lo alto (sin la torre): piso de rejilla metálica y barandales de metal
+    const D = []; for (let i = 0; i <= 16; i++) for (let j = 0; j <= 11; j++) D.push([-4 + i * 0.5, -0.05, -1.75 + j * 0.5, (i + j) % 2 ? '#8b939c' : '#7f8790', 0.47, 0.1, 0.47]);
+    D.push([0, -0.16, 1.0, '#2c3138', 8.6, 0.12, 6.0]); s.add(shadows(colorBlocks(D, 1, { roughness: 0.45, metalness: 0.6 }), false, true));
+    const R = [], rail = (x0, z0, x1, z1) => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.6); for (let i = 0; i <= n; i++) R.push([lerp(x0, x1, i / n), 0.55, lerp(z0, z1, i / n), '#9aa3ad', 0.07, 1.1, 0.07]);
+      [0.35, 0.72, 1.12].forEach((y, j) => R.push([(x0 + x1) / 2, y, (z0 + z1) / 2, j === 2 ? '#c9d0d8' : '#9aa3ad', Math.abs(x1 - x0) + 0.08, j === 2 ? 0.08 : 0.05, Math.abs(z1 - z0) + 0.08])); };
+    rail(-4.2, -2.0, 4.2, -2.0); rail(-4.2, -2.0, -4.2, 4.0); rail(4.2, -2.0, 4.2, 4.0); s.add(shadows(colorBlocks(R, 1, { roughness: 0.3, metalness: 0.85 })));
+    [-2.4, 2.4].forEach(x => { s.add(colorBlocks([[x, 1.3, -2.0, '#6a727c', 0.09, 2.6, 0.09], [x, 2.66, -2.0, '#6a727c', 0.3, 0.08, 0.3]], 1, { roughness: 0.4, metalness: 0.7 }));
+      s.add(colorBlocks([[x, 2.52, -2.0, '#ffe2a8', 0.22, 0.2, 0.22]], 1, { emissive: '#ffcf80', emissiveIntensity: 2.4 })); const l = new THREE.PointLight('#ffcf80', 4, 6.5, 1.6); l.position.set(x, 2.4, -1.6); s.add(l); });
+    const fl = new THREE.PointLight('#ffd9a8', 2.2, 7, 1.6); fl.position.set(0.4, 2.6, 2.8); s.add(fl);
+    // la vista: la ciudad iluminada allá abajo y las montañas al fondo
+    const C = [], r = rng(91); for (let i = 0; i < 700; i++) { const z = -150 - r() * 260, x = (r() - 0.5) * (120 - z * 0.5); C.push([x, -32 + r() * 1.5, z, ['#ffd27a', '#ffe9b8', '#ff9a5a', '#bfe0ff'][Math.floor(r() * 4)], 0.9, 0.5, 0.9]); }
+    s.add(colorBlocks(C, 1, { emissive: '#ffcf80', emissiveIntensity: 1.6, roughness: 1 }));
+    const M = [[0, -33, -235, '#0f1528', 1200, 1, 460]]; for (let i = -6; i <= 6; i++) { const h = 18 + Math.abs(Math.sin(i * 1.7)) * 30; M.push([i * 55, -32 + h / 2, -440, '#1a2446', 60, h, 20]); }
+    s.add(colorBlocks(M, 1, { roughness: 1 }));
     this.boy = buildChar(BOY); this.girl = buildChar(GIRL); [this.boy, this.girl].forEach(ch => { s.add(ch.G); shadows(ch.G); });
     this.box = ringBox(); s.add(this.box); Object.assign(this, { s, c });
   },
@@ -3035,8 +3042,8 @@ SC.vRing = {
   bg(t) { nightBg(t); },
   fg(t) {
     const E = this.E; if (t > E.box + 0.3 && t < E.yes + 0.6) sparkles(t, this.rS[0], this.rS[1], 40, 30, 6, 93, ['#bff4ff', '#ffffff', '#ffe08a']);
-    bigText('?', this.gS[0] - 30, this.gS[1] - 70, 56, win(t, E.box + 0.4, E.yes - 0.1), '#ffffff', '#ff5fa2');
-    bigText('¡SÍ!', this.gS[0], this.gS[1] - 90, 80, win(t, E.yes, E.yes + 2.2, 0.25, 0.4), '#ffffff', '#ff3b6b', -0.08);
+    bigText('?', this.gS[0] - 30, Math.max(this.gS[1] - 70, 150), 56, win(t, E.box + 0.4, E.yes - 0.1), '#ffffff', '#ff5fa2');
+    bigText('¡SÍ!', clamp(this.gS[0] + (this.gS[1] - 90 < 170 ? 170 : 0), 130, W - 130), Math.max(this.gS[1] - 90, 170), 80, win(t, E.yes, E.yes + 2.2, 0.25, 0.4), '#ffffff', '#ff3b6b', -0.08);
     pill('¡prometidos! ♥', W / 2, 220, win(t, E.prom, null, 0.4), '#ff5fa2', 40);
     fireworks(t, E.yes + 1.0, 7, 5, 120, 520); if (t > E.yes + 0.6) { const [x, y] = this.hS; pixHeart(ctx, x - 28, y - 50 + Math.sin(t * 3) * 6, 8); }
   },
@@ -3419,7 +3426,7 @@ SC.vBed2 = {
 /* ---- Línea de tiempo con su voz (tiempos en segundos de la narración) ---- */
 const SEGVOZ = [
   VS(0, 9.1, SC.v0, { bear: [0.0, 3.6], boy: [4.5, 6.9], think: 7.5 }),
-  VS(9.1, 23.2, SC.vC, { follow: 10.2, contact: 13.9, cal: 14.8, months: [15.0, 15.9, 17.0], mask: [18.3, 21.4], ladron: 19.8, crees: 21.5 }),
+  VS(9.1, 23.2, SC.vC, { follow: 10.2, contact: 13.9, cal: 14.8, months: [15.0, 15.9, 17.0], beg: [18.3, 21.3], porfa: 19.8, crees: 21.5 }),
   VS(23.2, 36.5, SC.v1, { acc: 24.8, think: 25.9, clock: 28.4, clockOut: 33.0, write: 31.0, sent: 33.0 }),
   VS(36.5, 73.5, SC.v2, { msgW: [37.3, 37.8, 38.0, 38.4, 38.6, 38.7, 39.1, 39.5, 39.7, 40.8, 41.1, 41.3, 41.5, 41.7, 42.2, 42.3, 42.4, 42.7, 42.8, 43.9, 44.0, 44.2],
     serio: 45.0, serio2: 47.4, borrar: 47.8, noBorrar: 49.4, impre: 50.9, dots: 55.6, reply: 56.9, primer: 61.6, cal: 65.8, cap: 69.5 }),
