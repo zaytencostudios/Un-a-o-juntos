@@ -36,7 +36,7 @@ function sun(s, color, inten, pos, size = 12, map = 2048) {
   l.shadow.mapSize.set(map, map); const c = l.shadow.camera; c.left = -size; c.right = size; c.top = size; c.bottom = -size; c.near = 0.5; c.far = 80; l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02;
   s.add(l); s.add(l.target); return l;
 }
-function toScreen(v, camera) { const p = v.clone().project(camera); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }
+function toScreen(v, camera) { camera.updateMatrixWorld(); const p = v.clone().project(camera); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }
 function photoTex(img) { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }
 
 /* bloques texturizados (instanciados) */
@@ -1124,18 +1124,18 @@ SC.h5 = {
   },
   update(t) {
     const fk = ease((t - 0.4) / 1.2), hop = Math.abs(Math.sin(t * 8)) * (fk < 1 ? 0.35 : 0.06);
-    this.frog.position.set(lerp(-3.5, -0.55, fk), 0.5 + hop, 1.4); this.frog.rotation.y = fk < 1 ? 0.6 : 0.2 + Math.sin(t * 2) * 0.1;
+    this.frog.position.set(lerp(-3.5, 0, fk), 0.5 + hop, 1.5); this.frog.rotation.y = fk < 1 ? 0.6 : 0.2 + Math.sin(t * 2) * 0.1;
     const bk = ease((t - 2.0) / 1.2), bh = Math.abs(Math.sin(t * 7)) * (bk < 1 ? 0.4 : 0.05);
     this.ban.position.set(lerp(3.5, 0.65, bk), 0.5 + bh, 1.5); this.ban.rotation.set(0, -0.25, Math.sin(t * 3) * 0.08);
-    this.ban.visible = t > 1.9;
+    this.ban.visible = false;
     this.boy.pose({ armL: 0.6, armR: t > 3.2 ? 2.6 + Math.sin(t * 9) * 0.3 : 0.2, smile: true, headY: -0.2, headX: 0.2 }); this.girl.pose({ armR: 0.6, armL: t > 1.6 ? 2.6 + Math.sin(t * 9 + 1) * 0.3 : 0.2, smile: true, headY: 0.2, headX: 0.2 });
     const a = Math.sin(t * 0.3) * 0.12; this.c.position.set(Math.sin(a) * 6, 2.2, 8.8); this.c.lookAt(0, 1.2, 0.6);
-    this.fS = toScreen(V(this.frog.position.x, 1.35, 1.4), this.c); this.nS = toScreen(V(this.ban.position.x, 2.1, 1.5), this.c); this.hS = toScreen(V(0, 2.9, -0.3), this.c);
+    this.fS = toScreen(V(this.frog.position.x, 1.05, 1.5), this.c); this.nS = toScreen(V(this.ban.position.x, 2.1, 1.5), this.c); this.hS = toScreen(V(0, 2.9, -0.3), this.c);
     bloom.strength = 0.2; return this.c;
   },
   bg(t) { SC.h1.bg(t); },
   fg(t) {
-    nameTag('Boom', this.fS[0], this.fS[1], ease((t - 1.3) / 0.4)); if (t > 2.9) nameTag('Platanito', this.nS[0], this.nS[1], ease((t - 2.9) / 0.4));
+    nameTag('Platanito', this.fS[0], this.fS[1], ease((t - 1.3) / 0.4));
     if (t > 3.5) { const [x, y] = this.hS; pixHeart(ctx, x - 24, y - 20 + Math.sin(t * 4) * 6, 7); }
   },
 };
@@ -1196,7 +1196,7 @@ const SEGH = [
   [12, 16.2, SC.h3, speed(12, 1), ['Me fui a México', 'a ver a mi familia…', 'y la dejé solita en Suiza']],
   [16.2, 22, SC.h3, speed(12, 1), ['Pero la conversación', 'no se murió…', '¡parecíamos inseparables!']],
   [22, 28, SC.h4, speed(22, 1), ['Y la enamoré', 'con una ovejita', 'de Instagram']],
-  [28, 33.5, SC.h5, speed(28, 1), ['Luego llegaron', 'nuestros hijitos: la', 'ranita Boom y Platanito']],
+  [28, 33.5, SC.h5, speed(28, 1), ['Luego llegó', 'nuestro primer hijito:', 'la ranita Platanito']],
   [33.5, 39.5, SC.h6, speed(33.5, 1), ['Nos hacíamos dibujitos…', 'maravillosa, chistosa,', 'creativa… y un poco enojona']],
   [39.5, 44, SC.h7, speed(39.5, 1), null],
 ];
