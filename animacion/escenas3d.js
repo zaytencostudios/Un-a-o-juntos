@@ -3486,7 +3486,7 @@ function render3(t) {
   const sg = TL.find(s => t >= s[0] && t < s[1]) || TL[TL.length - 1];
   const sc = sg[2], lt = sg[3](t), segT = t - sg[0], d = sg[1] - sg[0];
   if (VVOZ) sc.E = sg[6] || {};
-  if (!sc.s) sc.build();
+  if (VVOZ ? !Object.prototype.hasOwnProperty.call(sc, 's') : !sc.s) sc.build();   // las variantes (Object.create) se construyen aparte
   ctx.save(); ctx.globalAlpha = 1; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.shadowBlur = 0; sc.bg && sc.bg(lt); ctx.restore();
   bctx.drawImage(cv, 0, 0); bgTex.needsUpdate = true;
   const camera = sc.update(lt); sc.s.background = bgTex;
